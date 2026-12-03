@@ -155,6 +155,9 @@
 <div id="controlsMenu" class="overlay"><div class="menu"><div class="eyebrow">מדריך שטח</div><h1>שליטה<span>מקשי שליטה</span></h1><div class="keygrid"><div class="key"><span>תנועה</span><b>W A S D</b></div><div class="key"><span>הסתכלות</span><b>עכבר</b></div><div class="key"><span>ירי / אישור</span><b>קליק שמאלי</b></div><div class="key"><span>כוונת</span><b>קליק ימני</b></div><div class="key"><span>ריצה</span><b>SHIFT</b></div><div class="key"><span>קפיצה</span><b>SPACE</b></div><div class="key"><span>התכופפות</span><b>CTRL</b></div><div class="key"><span>טעינה</span><b>R</b></div><div class="key"><span>החלפת נשק</span><b>1–5 / גלגלת</b></div><div class="key"><span>לוח תוצאות</span><b>TAB</b></div><div class="key"><span>השהיה</span><b>ESC</b></div><div class="key"><span>מפה מלאה</span><b>M</b></div><div class="key"><span>פצצת גל (שלב 3)</span><b>E</b></div></div><p class="small">העכבר ננעל בזמן המשחק. לחץ ESC כדי לשחרר אותו ולהשהות את המשחק. לחץ שוב על "המשך" כדי להמשיך. המחסנית נטענת אוטומטית כשהיא נגמרת, והתחמושת אינסופית.</p><button id="controlsBack" class="btn primary">חזרה</button></div></div>
 <div id="multiMenu" class="overlay"><div class="menu mp-menu"><div class="eyebrow">מצב רשת</div><h1>מרובה משתתפים<span>חדרים ושחקנים בזמן אמת</span></h1><p class="desc">צור חדר פרטי ושלח לחברים קוד מספרי בן ארבע ספרות, או הצטרף לחדר קיים. רשימת הנוכחים ותנועת השחקנים מתקבלות דרך חיבור אינטרנט אמיתי.</p><div class="mp-fields"><label class="mp-field">שם שיוצג לשחקנים<input id="mpName" maxlength="20" autocomplete="nickname" placeholder="לדוגמה: שחקן 1"></label><div class="two"><button id="mpCreate" class="btn primary">＋ צור חדר חדש</button><button id="mpJoin" class="btn secondary">הצטרף לחדר</button></div><label class="mp-field">קוד חדר<input id="mpCode" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" placeholder="הקלד קוד בן 4 ספרות"></label></div><div id="mpStatus" class="mp-status">ממתין להגדרת שרת Supabase</div><div id="mpRoomPanel" class="mp-room" style="display:none"><div class="mp-room-head"><div><small>קוד החדר שלך</small><strong id="mpRoomCode">0000</strong></div><button id="mpCopy" class="btn secondary mp-copy">העתק קוד</button></div><div id="mpHostSettings" class="mp-host-settings" style="display:none">
   <div class="mp-settings-title">הגדרות מנהל החדר</div>
+  <label class="mp-field">מספר שחקנים מרבי
+    <select id="mpMaxPlayers"><option value="2">2 שחקנים</option><option value="3">3 שחקנים</option><option value="4" selected>4 שחקנים</option></select>
+  </label>
   <label class="mp-field">מצב משחק
     <select id="mpGameMode"><option value="bots_only" selected>נגד בוטים בלבד</option><option value="bots_players">בוטים וגם שחקנים</option><option value="no_bots">ללא בוטים</option></select>
   </label>
@@ -1677,7 +1680,8 @@ async function mpSaveRoomSettings(){
  if(!mp.client){fail('חיבור Supabase אינו מוכן. נסה לצאת מהחדר ולהתחבר מחדש.');return;}
  const mode=$('mpGameMode')?.value||'bots_only';
  const settings={
-  max_players:Number($('mpMaxPlayers')?.value),
+  // Keep compatibility with rooms created before the max-player selector existed.
+  max_players:Number($('mpMaxPlayers')?.value || mp.settings?.max_players || mp.room?.settings?.max_players || 4),
   enemies_enabled:$('mpEnemies')?.value==='true',
   player_health:Number($('mpHealth')?.value),
   respawn_seconds:Number($('mpRespawn')?.value),
@@ -1691,7 +1695,12 @@ async function mpSaveRoomSettings(){
   :settings.game_mode==='bots_players'
    ?settings.bot_count==='random'&&settings.bot_skill==='random'
    :[1,2,3,4,5,6].includes(settings.bot_count)&&[1,2,3,4].includes(settings.bot_skill);
- if(![2,3,4].includes(settings.max_players)||![100,200,500,700,1000].includes(settings.player_health)||![2,4,6].includes(settings.respawn_seconds)||!botSettingsValid){fail('אחת מהגדרות החדר אינה תקינה. בדוק מספר שחקנים, חיים, זמן חזרה והגדרות בוטים.');return;}
+ const invalidFields=[];
+ if(![2,3,4].includes(settings.max_players))invalidFields.push('מספר שחקנים מרבי');
+ if(![100,200,500,700,1000].includes(settings.player_health))invalidFields.push('כמות חיים');
+ if(![2,4,6].includes(settings.respawn_seconds))invalidFields.push('זמן חזרה לקרב');
+ if(!botSettingsValid)invalidFields.push('מצב / כמות / רמת בוטים');
+ if(invalidFields.length){fail('ההגדרות הבאות אינן תקינות: '+invalidFields.join(', ')+'.');return;}
  const oldLabel=button?.textContent;
  if(button){button.disabled=true;button.textContent='שומר...';}
  mpSetStatus('שומר את ההגדרות במסד הנתונים של Supabase...');
