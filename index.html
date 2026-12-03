@@ -1668,34 +1668,75 @@ function mpApplyRoomSettings(settings){
 }
 
 async function mpSaveRoomSettings(){
- if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||mp.connecting)return;
+ const button=$('mpSaveSettings');
+ const fail=(message)=>{mpSetStatus(message,'error');};
+ if(!mp.room){fail('אין חדר פעיל. צור חדר או הצטרף לחדר לפני שמירת ההגדרות.');return;}
+ if(!mp.user){fail('המשתמש עדיין לא מאומת מול Supabase. צא מהחדר והתחבר מחדש.');return;}
+ if(mp.room.host_id!==mp.user.id){fail('רק מנהל החדר יכול לשמור הגדרות.');return;}
+ if(mp.connecting){fail('החיבור לחדר עדיין בתהליך. נסה שוב בעוד רגע.');return;}
+ if(!mp.client){fail('חיבור Supabase אינו מוכן. נסה לצאת מהחדר ולהתחבר מחדש.');return;}
+ const mode=$('mpGameMode')?.value||'bots_only';
  const settings={
-  max_players:Number($('mpMaxPlayers').value),enemies_enabled:$('mpEnemies').value==='true',
-  player_health:Number($('mpHealth').value),respawn_seconds:Number($('mpRespawn').value),
-  game_mode:['bots_players','no_bots'].includes($('mpGameMode').value)?$('mpGameMode').value:'bots_only',
-  bot_count:$('mpGameMode').value==='bots_players'?'random':$('mpGameMode').value==='no_bots'?0:Number($('mpBotCount').value),
-  bot_skill:$('mpGameMode').value==='bots_players'?'random':$('mpGameMode').value==='no_bots'?0:Number($('mpBotSkill').value),
-  special_gifts_enabled:$('mpSpecialGifts').value==='true'
+  max_players:Number($('mpMaxPlayers')?.value),
+  enemies_enabled:$('mpEnemies')?.value==='true',
+  player_health:Number($('mpHealth')?.value),
+  respawn_seconds:Number($('mpRespawn')?.value),
+  game_mode:['bots_players','no_bots'].includes(mode)?mode:'bots_only',
+  bot_count:mode==='bots_players'?'random':mode==='no_bots'?0:Number($('mpBotCount')?.value),
+  bot_skill:mode==='bots_players'?'random':mode==='no_bots'?0:Number($('mpBotSkill')?.value),
+  special_gifts_enabled:$('mpSpecialGifts')?.value==='true'
  };
  const botSettingsValid=settings.game_mode==='no_bots'
   ?settings.bot_count===0&&settings.bot_skill===0
   :settings.game_mode==='bots_players'
    ?settings.bot_count==='random'&&settings.bot_skill==='random'
    :[1,2,3,4,5,6].includes(settings.bot_count)&&[1,2,3,4].includes(settings.bot_skill);
- if(![2,3,4].includes(settings.max_players)||![100,200,500,700,1000].includes(settings.player_health)||![2,4,6].includes(settings.respawn_seconds)||!botSettingsValid){mpSetStatus('אחת מהגדרות החדר אינה תקינה.','error');return;}
- mpSetStatus('שומר הגדרות חדר ומעדכן את הבוטים...');
+ if(![2,3,4].includes(settings.max_players)||![100,200,500,700,1000].includes(settings.player_health)||![2,4,6].includes(settings.respawn_seconds)||!botSettingsValid){fail('אחת מהגדרות החדר אינה תקינה. בדוק מספר שחקנים, חיים, זמן חזרה והגדרות בוטים.');return;}
+ const oldLabel=button?.textContent;
+ if(button){button.disabled=true;button.textContent='שומר...';}
+ mpSetStatus('שומר את ההגדרות במסד הנתונים של Supabase...');
  try{
-  let persisted={};
-  const {data,error}=await mp.client.rpc('update_game_room_settings',{p_room_id:mp.room.room_id,p_settings:settings});
+  const {data,error}=await mp.client.rpc('update_game_room_settings',{
+   p_room_id:mp.room.room_id,
+   p_settings:settings
+  });
   if(error)throw error;
-  persisted=mpUnwrapRpc(data)?.settings||{};
-  const merged={...(mp.settings||{}),...persisted,...settings};
-  // The host broadcast carries the full settings object even when an older RPC response omits newer keys.
-  mpApplyRoomSettings(merged);if(mp.room)mp.room.settings=mp.settings;
-  if(mp.channel)await mp.channel.send({type:'broadcast',event:'room_settings',payload:{settings:mp.settings,host_id:mp.user.id}});
-  mpEnsureBotAuthority();mpBroadcastBotSnapshot(true);
-  mpSetStatus('ההגדרות נשמרו וסונכרנו. הבוטים והמתנות עודכנו.','connected');
- }catch(error){console.error('Room settings update failed:',error);mpSetStatus('לא ניתן לשמור הגדרות: '+(error?.message||String(error)),'error');}
+  let result=mpUnwrapRpc(data);
+  let persisted=result?.settings;
+  // Older deployments may return no settings payload. Read the saved row back
+  // rather than claiming success based only on the button click.
+  if(!persisted){
+   const readback=await mp.client.rpc('get_game_room_settings',{p_room_id:mp.room.room_id});
+   if(readback.error)throw readback.error;
+   result=mpUnwrapRpc(readback.data);
+   persisted=result?.settings;
+  }
+  if(!persisted||typeof persisted!=='object')throw new Error('Supabase לא החזיר את ההגדרות שנשמרו. יש להריץ את קובץ ה-SQL המצורף.');
+  const required=['max_players','enemies_enabled','player_health','respawn_seconds','game_mode','bot_count','bot_skill','special_gifts_enabled'];
+  const missing=required.filter(k=>persisted[k]===undefined);
+  if(missing.length)throw new Error('השרת החזיר הגדרות חלקיות ('+missing.join(', ')+'). יש לעדכן את פונקציות Supabase באמצעות קובץ ה-SQL המצורף.');
+  mpApplyRoomSettings(persisted);
+  if(mp.room)mp.room.settings=mp.settings;
+  // Persistence is already confirmed. A realtime broadcast failure should not
+  // turn a successful database save into a false save error.
+  let realtimeOk=false;
+  if(mp.channel&&mp.connected){
+   try{
+    const sent=await mp.channel.send({type:'broadcast',event:'room_settings',payload:{settings:mp.settings,host_id:mp.user.id}});
+    realtimeOk=sent==='ok'||sent?.status==='ok'||sent===undefined;
+   }catch(syncError){console.warn('Settings saved, but realtime broadcast failed:',syncError);}
+  }
+  mpEnsureBotAuthority();
+  mpBroadcastBotSnapshot(true);
+  if(realtimeOk)mpSetStatus('ההגדרות נשמרו בשרת, אומתו מחדש וסונכרנו לשחקנים.','connected');
+  else mpSetStatus('ההגדרות נשמרו ואומתו בשרת. סנכרון מיידי לשחקנים לא זמין כרגע; שחקנים שייכנסו מחדש יקבלו את ההגדרות השמורות.','connected');
+ }catch(error){
+  console.error('Room settings update failed:',error);
+  const detail=[error?.message,error?.details,error?.hint,error?.code?('קוד '+error.code):''].filter(Boolean).join(' | ');
+  fail('שמירת ההגדרות נכשלה: '+(detail||String(error)));
+ }finally{
+  if(button){button.disabled=false;button.textContent=oldLabel||'שמור הגדרות חדר';}
+ }
 }
 
 /* ===== AI combat bots: host-authoritative movement, awareness, accuracy and health ===== */
@@ -1934,7 +1975,7 @@ function mpHandleRoomSettingsBots(payload){
  if(!payload||payload.host_id!==mp.room?.host_id||!mp.room)return;
  const incoming=payload.settings&&typeof payload.settings==='object'?payload.settings:null;
  if(incoming){mpApplyRoomSettings({...mp.settings,...incoming});if(mp.room)mp.room.settings=mp.settings;mpSetStatus('מנהל החדר עדכן את הגדרות המשחק.','connected');return;}
- mp.client?.rpc('get_game_room_settings',{p_room_id:mp.room.room_id}).then(({data,error})=>{if(error)throw error;const confirmed=mpUnwrapRpc(data);mpApplyRoomSettings(confirmed?.settings||mp.settings);}).catch(error=>{console.warn('Could not confirm room settings:',error);});
+ mp.client?.rpc('get_game_room_settings',{p_room_id:mp.room.room_id}).then(({data,error})=>{if(error)throw error;const confirmed=mpUnwrapRpc(data);if(confirmed?.settings){mpApplyRoomSettings(confirmed.settings);if(mp.room)mp.room.settings=mp.settings;}}).catch(error=>{console.warn('Could not confirm room settings:',error);mpSetStatus('לא ניתן לטעון את הגדרות החדר מהשרת: '+(error?.message||String(error)),'error');});
 }
 function updateMultiplayerBots(dt){
  mpUpdateCombat();mpUpdateBots(dt);mpUpdateSpecialDrop(dt);
