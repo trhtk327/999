@@ -71,7 +71,7 @@
 .mp-settings-title{font-size:13px;font-weight:900;color:#93eaff;letter-spacing:.5px}
 .mp-field select{width:100%;border:1px solid rgba(129,212,238,.35);border-radius:4px;background:#07131d;color:#effaff;padding:10px 12px;font:700 13px Arial,sans-serif;outline:none}
 .mp-field select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(120,232,255,.12)}
-.mp-host-settings .btn{padding:10px}
+.mp-host-settings .btn{padding:10px}.mp-host-settings .small{font-size:10px;color:#a5bac5;line-height:1.55}.mp-host-settings select:disabled{opacity:.75}
 .mp-fields{display:grid;gap:12px;margin:16px 0}
 .mp-field{display:flex;flex-direction:column;gap:7px;color:#a9c5d2;font-size:12px;font-weight:700}
 .mp-field input{width:100%;border:1px solid rgba(129,212,238,.35);border-radius:4px;background:rgba(2,9,15,.8);color:#effaff;padding:12px 13px;font:700 15px Arial,sans-serif;outline:none;direction:rtl}
@@ -155,10 +155,22 @@
 <div id="multiMenu" class="overlay"><div class="menu mp-menu"><div class="eyebrow">מצב רשת</div><h1>מרובה משתתפים<span>חדרים ושחקנים בזמן אמת</span></h1><p class="desc">צור חדר פרטי ושלח לחברים קוד מספרי בן ארבע ספרות, או הצטרף לחדר קיים. רשימת הנוכחים ותנועת השחקנים מתקבלות דרך חיבור אינטרנט אמיתי.</p><div class="mp-fields"><label class="mp-field">שם שיוצג לשחקנים<input id="mpName" maxlength="20" autocomplete="nickname" placeholder="לדוגמה: שחקן 1"></label><div class="two"><button id="mpCreate" class="btn primary">＋ צור חדר חדש</button><button id="mpJoin" class="btn secondary">הצטרף לחדר</button></div><label class="mp-field">קוד חדר<input id="mpCode" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" placeholder="הקלד קוד בן 4 ספרות"></label></div><div id="mpStatus" class="mp-status">ממתין להגדרת שרת Supabase</div><div id="mpRoomPanel" class="mp-room" style="display:none"><div class="mp-room-head"><div><small>קוד החדר שלך</small><strong id="mpRoomCode">0000</strong></div><button id="mpCopy" class="btn secondary mp-copy">העתק קוד</button></div><div id="mpHostSettings" class="mp-host-settings" style="display:none">
   <div class="mp-settings-title">הגדרות מנהל החדר</div>
   <label class="mp-field">מצב משחק
-    <select id="mpMaxPlayers"><option value="2">אחד על אחד (2 שחקנים)</option><option value="3">קרב של 3 שחקנים</option><option value="4" selected>כולם נגד כולם (4 שחקנים)</option></select>
+    <select id="mpGameMode"><option value="bots_only" selected>נגד בוטים בלבד</option><option value="bots_players">בוטים וגם שחקנים</option></select>
   </label>
-  <label class="mp-field">אויבי מחשב במפה
-    <select id="mpEnemies"><option value="true">כולל אויבים</option><option value="false">ללא אויבים – רק שחקנים</option></select>
+  <div class="two">
+    <label class="mp-field">מספר בוטים
+      <select id="mpBotCount"><option value="3" selected>3 בוטים</option><option value="1">1 בוט</option><option value="2">2 בוטים</option><option value="4">4 בוטים</option><option value="5">5 בוטים</option><option value="6">6 בוטים</option><option value="random">אקראי (1–6)</option></select>
+    </label>
+    <label class="mp-field">רמת מיומנות הבוטים
+      <select id="mpBotSkill"><option value="2" selected>רמה 2 — רגיל</option><option value="1">רמה 1 — מתחיל</option><option value="3">רמה 3 — מתקדם</option><option value="4">רמה 4 — מומחה</option><option value="random">אקראית לכל בוט</option></select>
+    </label>
+  </div>
+  <div class="small" id="mpBotModeHint">במצב נגד בוטים בלבד, מספר הבוטים ורמתם ייקבעו לפי הבחירה שלך.</div>
+  <label class="mp-field">אויבי שלבים (רחפנים)
+    <select id="mpEnemies"><option value="true">כולל רחפנים</option><option value="false">ללא רחפנים</option></select>
+  </label>
+  <label class="mp-field">מתנות מיוחדות במהלך המשחק
+    <select id="mpSpecialGifts"><option value="true" selected>פעילות</option><option value="false">כבויות</option></select>
   </label>
   <div class="two">
     <label class="mp-field">חיים לכל שחקן
@@ -272,14 +284,14 @@ function buildWeapon(def,index){const g=new THREE.Group();const dark=makeMat(def
  for(let i=0;i<5;i++)addBox(g,.145*scale,.012*scale,.025*scale,black,0,.04*scale,-.48*scale+i*.055*scale);
  const grip=addBox(g,.07*scale,.16*scale,.09*scale,rubber,.015*scale,-.15*scale,-.16*scale);grip.rotation.x=-.22;
  const sleeveMat=makeMat(0x182832,.95,.05),gloveMat=makeMat(0x252d30,.9,.03),stitch=makeMat(0x66777a,.85,.1);
- const armL=addBox(g,.16,.13,.36,sleeveMat,-.17,-.22,-.25);armL.rotation.x=-.2;armL.rotation.y=-.14;
- const handL=addBox(g,.11,.075,.14,gloveMat,-.10,-.16,-.48);handL.rotation.y=-.1;
- const armR=addBox(g,.15,.14,.33,sleeveMat,.17,-.26,-.05);armR.rotation.x=-.35;armR.rotation.y=.18;
- const handR=addBox(g,.10,.075,.13,gloveMat,.11,-.16,-.18);
+ const armL=addBox(g,.16,.13,.36,sleeveMat,-.12,-.22,-.25);armL.rotation.x=-.18;armL.rotation.y=-.10;
+ const handL=addBox(g,.11,.075,.14,gloveMat,-.035,.015,-.39);handL.rotation.y=-.08;
+ const armR=addBox(g,.15,.14,.33,sleeveMat,.08,-.26,-.05);armR.rotation.x=-.35;armR.rotation.y=.12;
+ const handR=addBox(g,.10,.075,.13,gloveMat,.015,-.15,-.16);
  addBox(g,.008,.05,.25,stitch,-.255,-.20,-.28);
  weaponMuzzle=new THREE.Object3D();weaponMuzzle.position.set(0,.015,-1.07*scale);g.add(weaponMuzzle);
  weaponFlash=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),new THREE.MeshBasicMaterial({color:0xffd18a,transparent:true,opacity:.95}));weaponFlash.position.copy(weaponMuzzle.position);weaponFlash.visible=false;g.add(weaponFlash);
- g.scale.setScalar(.72);g.userData={baseX:index===4?.35:.26,baseY:index===4?-.22:-.20,baseZ:index===2?-.46:-.42,index};return g;}
+ g.scale.setScalar(.72);g.userData={baseX:index===4?.37:.30,baseY:index===4?-.17:-.14,baseZ:index===2?-.48:-.42,index};return g;}
 function equip(index){const next=(index+weaponDefs.length)%weaponDefs.length;if(next===4&&stage!==3){toast('משגר RPG זמין החל משלב 3 בלבד');return}weaponIndex=next;if(weaponRig)camera.remove(weaponRig);weaponRig=buildWeapon(weaponDefs[weaponIndex],weaponIndex);camera.add(weaponRig);$('weaponName').textContent=weaponDefs[weaponIndex].name;$('ammoNow').textContent=weaponIndex===4?(rpgCooldown>0?'0':'1'):ammo[weaponIndex].mag;$('ammoReserve').textContent=weaponIndex===4?'טעינה אוטומטית':magText();$('ammoState').textContent=stateText();reloading=false;weaponRig.visible=!aiming;if(aiming)setAim(true);updateRpgHud();toast(weaponDefs[weaponIndex].desc);}
 function setHud(){const a=ammo[weaponIndex],ph=S3?S3.phase:'';let obj;if(stage===1)obj='שלב 1: הפל 15 רחפנים לבנים';else if(stage===2)obj='שלב 2: הפל 10 רחפנים אדומים';else obj=ph==='blacks'?'שלב 3: חסל את שלושת הרחפנים השחורים':ph==='move'||ph==='beam'?'שלב 3: משהו נוחת מהשמיים...':ph==='tank'?'שלב 3: פגע ברחפן שעל גג הטנק':ph==='ship'||ph==='done'||ph==='crashVideo'?'שלב 3: השמד את החללית!':'שלב 3: החללית מגיעה...';$('objective').textContent=obj;$('score').textContent=String(score).padStart(5,'0');$('kills').textContent=stage<3?`${kills} / ${goal()}`:'שלב 3';$('timer').textContent=`${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(Math.max(0,Math.floor(timeLeft%60))).padStart(2,'0')}`;$('shield').textContent=Math.round(shield)+'%';$('extraLife').classList.toggle('on',bonusLives>0);$('extraLife').textContent=bonusLives>0?'+'+bonusLives:'';$('ammoNow').textContent=weaponIndex===4?(rpgCooldown>0?'0':'1'):a.mag;$('ammoReserve').textContent=weaponIndex===4?'טעינה אוטומטית':magText();$('ammoState').textContent=stateText();$('progressBar').style.width=(stage<3?kills/goal()*100:s3prog())+'%';$('sbKills').textContent=totalKills;$('sbAccuracy').textContent=Math.min(100,shots?Math.round(hits/shots*100):0)+'%';$('sbShots').textContent=shots;$('sbBest').textContent=localStorage.getItem('uoc_best')||'0';}
 function makeDrone(pos,id){const group=new THREE.Group();group.scale.setScalar(DRONE_SCALE);const coreMat=makeMat(0x66efff,.2,.65,0x31c8ff,2.3);const metal=makeMat(0x243945,.35,.8);const ringMat=new THREE.MeshStandardMaterial({color:0x81f3ff,metalness:.55,roughness:.2,emissive:0x1ab8e0,emissiveIntensity:1.8});const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.26,2),coreMat);group.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.43,.024,8,36),ringMat);ring.rotation.x=Math.PI/2;group.add(ring);const ring2=new THREE.Mesh(new THREE.TorusGeometry(.31,.012,6,24),metal);ring2.rotation.y=Math.PI/2;group.add(ring2);for(let j=0;j<4;j++){const fin=new THREE.Mesh(new THREE.BoxGeometry(.06,.08,.25),metal);fin.position.set(Math.cos(j*Math.PI/2)*.37,0,Math.sin(j*Math.PI/2)*.37);fin.rotation.y=j*Math.PI/2;group.add(fin)}const gm=new THREE.MeshBasicMaterial({color:0x28cfff,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});group.add(new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),gm));const light={color:gm.color,intensity:1};group.position.set(pos.x,pos.y,pos.z);group.userData={id,home:{...pos},phase:Math.random()*6.28,hp:100,active:true,respawn:0,fireCooldown:1.2+Math.random()*2,core,ring,light,self:group};scene.add(group);drones.push(group);group.traverse(o=>{if(o.isMesh)droneMeshes.push(o)});return group;}
@@ -494,11 +506,11 @@ function updateIncoming(dt){for(let i=incomingShots.length-1;i>=0;i--){const s=i
 function reloadBase(){if(reloading)return;const w=weaponDefs[weaponIndex],a=ammo[weaponIndex];if(dead)return;if(weaponIndex===4){toast('המשגר נטען אוטומטית — '+Math.ceil(rpgCooldown)+' שניות');return}if(a.mag>=magCap(weaponIndex)){toast('המחסנית מלאה');return}if(aiming)setAim(false);reloading=true;reloadEnd=performance.now()+w.reload*1000;$('ammoState').textContent='טוען מחסנית...';weaponRecoil=1.1;sound('reload');}
 function finishReload(){const w=weaponDefs[weaponIndex],a=ammo[weaponIndex];a.mag=magCap(weaponIndex);a.heavy=heavyMags>0;if(a.heavy){heavyMags--;toast('מחסנית מיוחדת! כדורים גדולים וחזקים פי 2')}reloading=false;$('ammoState').textContent=stateText();setHud();}
 function droneTrace(o,d,maxT,skip){if(mp.room&&mp.settings.enemies_enabled===false)return null;let bt=maxT,tg=null;for(const dr of drones){if(!dr.userData.active||dr.userData.inv||(skip&&skip.has(dr)))continue;const R=(dr.userData.kind==='black'||dr.userData.kind==='tankdrone')?.3:.2;const px=dr.position.x-o.x,py=dr.position.y-o.y,pz=dr.position.z-o.z,tca=px*d.x+py*d.y+pz*d.z;if(tca<0)continue;const d2=px*px+py*py+pz*pz-tca*tca;if(d2>R*R)continue;const t=Math.max(0,tca-Math.sqrt(R*R-d2));if(t<bt){bt=t;tg=dr}}return tg?{t:bt,target:tg}:null}
-function shootBase(){if(!gameActive||dead||frozen||document.pointerLockElement!==renderer.domElement||reloading)return;const w=weaponDefs[weaponIndex],a=ammo[weaponIndex],now=performance.now();if(weaponIndex===4&&rpgCooldown>0){toast('RPG בטעינה: '+Math.ceil(rpgCooldown)+' שניות');return}if(weaponIndex!==4&&now-lastFire<w.rate)return;lastFire=now;if(a.mag<=0&&weaponIndex!==4){sound('empty');reload();return}a.mag=Math.max(0,a.mag-1);shots++;weaponRecoil=Math.min(1.5,weaponRecoil+.68);flashTimer=.055;if(weaponFlash)weaponFlash.visible=!aiming;sound('shot');setHud();
- const base=new THREE.Vector3();camera.getWorldDirection(base);const origin=camera.position.clone();const heavy=!!a.heavy||heavyShots>0||perk.power>0;if(!a.heavy&&heavyShots>0)heavyShots--;const muzzle=new THREE.Vector3();if(aiming)muzzle.copy(origin).addScaledVector(base,.4);else weaponMuzzle.getWorldPosition(muzzle);
- if(weaponIndex===4){mpBroadcastFire(muzzle,base);launchRpgRocket(muzzle,base);rpgCooldown=10;updateRpgHud();return}
+function shootBase(){if(!gameActive||dead||frozen||document.pointerLockElement!==renderer.domElement||reloading)return;const w=weaponDefs[weaponIndex],a=ammo[weaponIndex],now=performance.now();if(weaponIndex===4&&rpgCooldown>0){toast('RPG בטעינה: '+Math.ceil(rpgCooldown)+' שניות');return}if(weaponIndex!==4&&now-lastFire<w.rate)return;lastFire=now;if(a.mag<=0&&weaponIndex!==4){sound('empty');reload();return}a.mag=Math.max(0,a.mag-1);shots++;weaponRecoil=Math.min(1.5,weaponRecoil+.68);flashTimer=.055;if(weaponFlash)weaponFlash.visible=true;sound('shot');setHud();
+ const base=new THREE.Vector3();camera.getWorldDirection(base);const origin=camera.position.clone();const heavy=!!a.heavy||heavyShots>0||perk.power>0;if(!a.heavy&&heavyShots>0)heavyShots--;const muzzle=new THREE.Vector3();weaponMuzzle.getWorldPosition(muzzle);const aimPoint=origin.clone().addScaledVector(base,80);
+ if(weaponIndex===4){const rocketDir=aimPoint.clone().sub(muzzle).normalize();mpBroadcastFire(muzzle,rocketDir);launchRpgRocket(muzzle,rocketDir);rpgCooldown=10;updateRpgHud();return}
  const pellets=w.pellets||1,spread=aiming?(pellets>1?w.spread*.5:0):w.spread,rec={hit:false};if(weaponIndex===3)rec.shipDamageRemaining=w.damage*(heavy?2:1);
- for(let i=0;i<pellets;i++){const dir=base.clone();dir.x+=(Math.random()-.5)*spread;dir.y+=(Math.random()-.5)*spread;dir.z+=(Math.random()-.5)*spread;dir.normalize();mpTryHitRemote(origin,dir,w.damage*(heavy?2:1));mpBroadcastFire(origin,dir);const dh=droneTrace(origin,dir,80),wd=traceWorld(origin,dir,80);const D=Math.max(1.5,Math.min(dh?dh.t:80,wd===null?80:wd));const bdir=origin.clone().addScaledVector(dir,D).sub(muzzle).normalize();launchBullet(muzzle,bdir,w,heavy,heavy?w.damage*2:w.damage,rec)}}
+ for(let i=0;i<pellets;i++){const dir=base.clone();dir.x+=(Math.random()-.5)*spread;dir.y+=(Math.random()-.5)*spread;dir.z+=(Math.random()-.5)*spread;dir.normalize();mpTryHitRemote(origin,dir,w.damage*(heavy?2:1));const dh=droneTrace(origin,dir,80),wd=traceWorld(origin,dir,80);const D=Math.max(1.5,Math.min(dh?dh.t:80,wd===null?80:wd));const endPoint=origin.clone().addScaledVector(dir,D);const bdir=endPoint.sub(muzzle).normalize();mpBroadcastFire(muzzle,bdir);launchBullet(muzzle,bdir,w,heavy,heavy?w.damage*2:w.damage,rec)}}
 function launchBullet(from,dir,w,heavy,dmg,rec){const sz=(w.bsize||.025)*(heavy?2.2:1),col=heavy?0xffffff:w.bullet;const core=new THREE.Mesh(bgeo(sz),new THREE.MeshBasicMaterial({color:col}));core.scale.z=w.streak||3;const glow=new THREE.Mesh(bgeo(sz*2.2),new THREE.MeshBasicMaterial({color:heavy?0xff7a1a:w.bullet,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));core.add(glow);core.position.copy(from);core.lookAt(from.clone().add(dir));scene.add(core);projectiles.push({mesh:core,pos:from.clone(),dir:dir.clone(),speed:w.speed,life:90,dmg,rec,color:w.bullet,pierce:w.pierce||0,hit:new Set()})}
 function launchRpgRocket(from,dir){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.48,10),makeMat(0x68734f,.48,.55));body.rotation.x=Math.PI/2;g.add(body);const nose=new THREE.Mesh(new THREE.ConeGeometry(.065,.16,10),makeMat(0xc7c9b2,.35,.58));nose.rotation.x=-Math.PI/2;nose.position.z=-.30;g.add(nose);const tail=new THREE.Mesh(new THREE.CylinderGeometry(.075,.045,.09,10),makeMat(0x222a28,.7,.25));tail.rotation.x=Math.PI/2;tail.position.z=.27;g.add(tail);const flame=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xff8a32,transparent:true,opacity:.85,blending:THREE.AdditiveBlending}));flame.position.z=.35;g.add(flame);g.position.copy(from);g.lookAt(from.clone().add(dir));scene.add(g);projectiles.push({mesh:g,pos:from.clone(),dir:dir.clone(),speed:weaponDefs[4].speed,life:90,dmg:weaponDefs[4].damage,rec:{hit:false},color:0xff9a3d,pierce:0,hit:new Set(),rpg:true,blastRadius:weaponDefs[4].blastRadius})}
 function explodeRpg(pos,dmg,radius){fireball(pos.clone(),radius*1.2);wavefx(pos.clone(),radius);sound('boom');shake=Math.max(shake,.75);mpTryAreaDamage(pos,dmg,radius);const rec={hit:false};for(const d of drones){const u=d.userData;if(!u.active||u.inv)continue;const distance=d.position.distanceTo(pos);if(distance<=radius){const amount=Math.max(12,Math.round(dmg*(1-.65*distance/radius)));applyDroneDamage(d,amount,pos.clone(),rec,null)}}if(!dead){const playerPos=new THREE.Vector3(player.x,player.feet+.35,player.z),distance=playerPos.distanceTo(pos);if(distance<=radius){const blastDamage=Math.max(10,Math.round(50*(1-.65*distance/radius)));damagePlayer(pos.clone().sub(playerPos),blastDamage,'blast')}}if(S3&&S3.phase==='ship'&&S3.dying===undefined){const distance=S3.ship.position.distanceTo(pos),edge=Math.max(0,distance-(S3.ship.userData.R||0));if(edge<=radius){const amount=Math.max(12,Math.round(dmg*(1-.65*edge/radius)));damageShip(amount,pos.clone(),rec)}}feed('פיצוץ RPG • נזק אזורי');toast('פגיעת RPG — פיצוץ!')}
@@ -515,7 +527,7 @@ function applyDroneDamage(target,dmg,hitPos,rec,dir){if(mp.room&&mp.settings.ene
  if(u.hp<=0){u.active=false;u.respawn=stage<3?5+Math.random()*2.5:1e9;target.visible=false;const pts=u.kind==='black'?300:u.kind==='tankdrone'?400:100*stage;kills++;totalKills++;score+=pts;energyBurst(hitPos);sound('kill');if(stage<3&&kills%3===0){addPickup('orb',new THREE.Vector3(target.position.x,.4,target.position.z));toast('כדור אנרגיה נפל! אסוף אותו: +20% חיים')}else if(stage===3&&u.kind==='black'&&kills===3){addPickup('bonus',new THREE.Vector3(target.position.x,.42,target.position.z));toast('בונוס מיוחד נפל: +20 חיים נוספים!')}else toast(nm+' הושמד +'+pts);feed('הושמד: '+nm+' • +'+pts+' נקודות');if(u.kind==='tankdrone')tankDead()}
  else{toast('פגיעה — נותרו '+Math.max(0,Math.round(u.hp/u.maxHp*100))+'% חיים ל'+nm);feed('פגיעה: '+nm+' • -'+Math.round(dmg))}
  setHud();if(stage<3&&kills>=goal()){if(stage===1)stageUp();else stageUp3()}}
-function setAim(v){aiming=v;const sc=weaponDefs[weaponIndex].scope;$('scope').className=v?'on t-'+sc.type:'';$('scopeLbl').textContent=sc.label;$('crosshair').style.visibility=v?'hidden':'';if(weaponRig)weaponRig.visible=!v;if(camera)resize()}
+function setAim(v){aiming=v;const sc=weaponDefs[weaponIndex].scope;$('scope').className=v?'on t-'+sc.type:'';$('scopeLbl').textContent=sc.label;$('crosshair').style.visibility=v?'hidden':'';if(weaponRig)weaponRig.visible=true;if(camera)resize()}
 function zoomFov(f,z){return 2*Math.atan(Math.tan(f*Math.PI/360)/z)*180/Math.PI}
 function makeImpact(pos,color=0x9aefff){const s=new THREE.Mesh(new THREE.SphereGeometry(.055,7,7),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85}));s.position.copy(pos);scene.add(s);tracers.push({line:s,life:.13,max:.13,isMesh:true});}
 function endMission(won){if(!gameActive)return;closeTablet();gameActive=false;document.exitPointerLock?.();$('hud').classList.remove('active');const best=Math.max(score,Number(localStorage.getItem('uoc_best')||0));localStorage.setItem('uoc_best',best);if(won)clearSave();$('resultTitle').innerHTML=(won?'המשימה הושלמה':'המשימה הסתיימה')+'<span>ניתוח ביצועים</span>';$('resultText').textContent=won?'סיימת את שלושת השלבים: הרחפנים, הטנק והחללית הושמדו. הנה ניתוח הביצועים שלך.':`המשימה הסתיימה. הושמדו ${totalKills} רחפנים.`;$('resultKills').textContent=totalKills;$('resultScore').textContent=score;for(const n of [1,2,3]){$('resultStage'+n+'Deaths').textContent=missionStats.stages[n].deaths;$('resultStage'+n+'Time').textContent=formatGameTime(missionStats.stages[n].seconds)}$('resultTotalDeaths').textContent=missionStats.deaths;$('resultTotalTime').textContent=formatGameTime(missionStats.totalSeconds);showOverlay('resultMenu');}
@@ -529,7 +541,7 @@ function drawWorldMap(cv,view){const ctx=cv.getContext('2d'),w=cv.width,h=cv.hei
  ctx.fillStyle='#ffb260';ctx.beginPath();ctx.arc(player.x,player.z,5*u,0,6.283);ctx.fill();ctx.strokeStyle='#ffb260';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(player.x,player.z);ctx.lineTo(player.x-Math.sin(player.yaw)*18*u,player.z-Math.cos(player.yaw)*18*u);ctx.stroke();ctx.restore()}
 function drawMiniMap(){drawWorldMap($('mapCanvas'),13);if(bigOn)drawWorldMap($('bigCanvas'))}
 function updateRain(dt){if(rain){const a=rain.geometry.attributes.position.array;for(let i=0;i<a.length;i+=6){a[i+1]-=dt*13;a[i+4]-=dt*13;if(a[i+4]<0){const x=THREE.MathUtils.randFloat(limits.minX,limits.maxX),y=THREE.MathUtils.randFloat(7,14),z=THREE.MathUtils.randFloat(limits.minZ,limits.maxZ);a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=x-.06;a[i+4]=y-.24;a[i+5]=z-.03}}rain.geometry.attributes.position.needsUpdate=true}}
-function updateWeapon(dt,t){if(!weaponRig)return;const speed=Math.min(1,Math.hypot(player.vx,player.vz)/5);weaponBob+=(speed*dt*7);const aimX=aiming?-.08:0,aimY=aiming?.025:0;const rig=weaponRig;const def=weaponDefs[weaponIndex];const baseX=rig.userData.baseX,baseY=rig.userData.baseY,baseZ=rig.userData.baseZ;const reloadDrop=reloading?-.13:0,reloadTilt=reloading?-.88:0;rig.position.x+=(baseX+aimX+Math.sin(weaponBob)*.012*speed-rig.position.x)*(1-Math.exp(-12*dt));rig.position.y+=(baseY+aimY+reloadDrop+Math.abs(Math.cos(weaponBob))*.009*speed-rig.position.y)*(1-Math.exp(-12*dt));rig.position.z+=(baseZ+(reloading?-.08:0)+weaponRecoil*.10-rig.position.z)*(1-Math.exp(-22*dt));rig.rotation.x+=(reloadTilt+weaponRecoil*.075-rig.rotation.x)*(1-Math.exp(-10*dt));weaponRecoil=Math.max(0,weaponRecoil-dt*5.7);if(flashTimer>0){flashTimer-=dt;if(weaponFlash){weaponFlash.visible=flashTimer>0;weaponFlash.scale.setScalar(1+Math.random()*.55)}}}
+function updateWeapon(dt,t){if(!weaponRig)return;const speed=Math.min(1,Math.hypot(player.vx,player.vz)/5);weaponBob+=(speed*dt*7);const aimX=aiming?-.28:0,aimY=aiming?.12:0,aimZ=aiming?-.12:0;const rig=weaponRig;const def=weaponDefs[weaponIndex];const baseX=rig.userData.baseX,baseY=rig.userData.baseY,baseZ=rig.userData.baseZ;const reloadDrop=reloading?-.13:0,reloadTilt=reloading?-.88:0;rig.position.x+=(baseX+aimX+Math.sin(weaponBob)*.012*speed-rig.position.x)*(1-Math.exp(-12*dt));rig.position.y+=(baseY+aimY+reloadDrop+Math.abs(Math.cos(weaponBob))*.009*speed-rig.position.y)*(1-Math.exp(-12*dt));rig.position.z+=(baseZ+aimZ+(reloading?-.08:0)+weaponRecoil*.10-rig.position.z)*(1-Math.exp(-22*dt));rig.rotation.x+=(reloadTilt+weaponRecoil*.075-rig.rotation.x)*(1-Math.exp(-10*dt));weaponRecoil=Math.max(0,weaponRecoil-dt*5.7);if(flashTimer>0){flashTimer-=dt;if(weaponFlash){weaponFlash.visible=flashTimer>0;weaponFlash.scale.setScalar(1+Math.random()*.55)}}}
 function updateHUD(dt){if(boundaryToast>0){boundaryToast-=dt;if(boundaryToast<=0)$('boundary').classList.remove('warn')}const near=Math.min(player.x-limits.minX,limits.maxX-player.x,player.z-limits.minZ,limits.maxZ-player.z);if(near<1.2)$('boundary').classList.add('warn');const deg=((THREE.MathUtils.radToDeg(player.yaw)%360)+360)%360;$('compass').textContent=`צפון — ${String(Math.round((360-deg)%360)).padStart(3,'0')}°`;drawMiniMap();updateDroneBars();const hp=Math.round(shield);$('shield').textContent=hp+'%';$('extraLife').classList.toggle('on',bonusLives>0);$('extraLife').textContent=bonusLives>0?'+'+bonusLives:'';updateRpgHud();const f=$('hpFill');f.style.width=hp+'%';f.style.background=hp>55?'linear-gradient(90deg,#2fd36b,#8dff9e)':hp>25?'linear-gradient(90deg,#e0a21d,#ffd45c)':'linear-gradient(90deg,#d6283b,#ff6b78)'}
 function updateDroneBars(){const box=$('dbars');if(mp.room&&mp.settings.enemies_enabled===false){if(box)box.querySelectorAll('.dbar').forEach(el=>{el.style.display='none'});return}for(const d of drones){const u=d.userData;if(!u.bar){const el=document.createElement('div');el.className='dbar';el.innerHTML='<b></b><span><i></i></span>';box.appendChild(el);u.bar=el}const el=u.bar;let show=false;if(u.active&&gameActive){const dist=camera.position.distanceTo(d.position);if(dist<36){const v=d.position.clone();v.y+=.32;v.project(camera);if(v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05){const dir=d.position.clone().sub(camera.position).normalize(),bd=traceWorld(camera.position,dir,dist);if(bd===null||bd>dist-.3){show=true;el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight)+'px';el.className='dbar'+(u.kind==='white'?'':' red');el.firstChild.textContent=kindName(u);el.lastChild.firstChild.style.width=Math.max(0,u.hp/u.maxHp*100)+'%'}}}}el.style.display=show?'block':'none'}}
 function tick(){requestAnimationFrame(tick);if(!renderer||!worldReady)return;const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;updateMultiplayer(dt);if(gameActive){if(!dead && !(mp.room && mpCombatRespawnAt>performance.now()))movement(dt);if(!mp.room || mp.settings.enemies_enabled){updateDrones(dt,t);updateS3(dt,t)}else mpHidePveActors();if(stage!==3)frozen=false;updatePerks(dt);updateRpgCooldown(dt);updateDemo(dt);updateIncoming(dt);updateProjectiles(dt);{const a0=ammo[weaponIndex];if(!reloading&&a0.mag<=0&&weaponIndex!==4&&!dead)reload()}updatePickups(dt);updateWeapon(dt,t);updateRain(dt);if(!demo&&!(S3&&(S3.phase==='intro'||S3.phase==='crashVideo'))){missionStats.totalSeconds+=dt;const stageStat=missionStats.stages[stage];if(stageStat)stageStat.seconds+=dt}timeLeft+=dt;if(reloading&&performance.now()>=reloadEnd)finishReload();if(weaponDefs[weaponIndex].auto&&keys.Mouse0)shoot();if(scoreboard){$('sbKills').textContent=totalKills;$('sbAccuracy').textContent=Math.min(100,shots?Math.round(hits/shots*100):0)+'%';$('sbShots').textContent=shots}$('timer').textContent=`${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(Math.max(0,Math.floor(timeLeft%60))).padStart(2,'0')}`;updateHUD(dt)}else{if(!mp.room || mp.settings.enemies_enabled)updateDrones(dt*.18,t);else mpHidePveActors();updateRain(dt*.6);if(weaponRig)updateWeapon(dt,t)}for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;if(tr.isMesh){tr.line.material.opacity=Math.max(0,tr.life/tr.max);tr.line.scale.multiplyScalar(1+dt*3)}else{tr.line.material.opacity=Math.max(0,tr.life/tr.max)}if(tr.life<=0){scene.remove(tr.line);tr.line.geometry.dispose();tr.line.material.dispose();tracers.splice(i,1)}}for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];if(p.burst){p.life-=dt;const q=1-p.life/p.max;p.burst.scale.setScalar(1+q*2.5);p.burst.children.forEach(o=>{o.material.opacity=Math.max(0,p.life/p.max)});if(p.life<=0){scene.remove(p.burst);p.burst.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});sparks.splice(i,1)}}else{const a=p.geometry.attributes.position.array,base=p.userData.base;for(let j=0;j<a.length;j+=3){a[j+1]=base[j+1]+Math.sin(t*1.5+j)*.13;a[j]+=Math.sin(t*.8+j)*.001}p.geometry.attributes.position.needsUpdate=true}}
@@ -738,7 +750,8 @@ const mp = {
   client: null, user: null, channel: null, room: null,
   connected: false, connecting: false, pendingSend: false,
   lastSend: 0, sequence: 0, heartbeatTimer: null,
-  settings: { max_players: 4, enemies_enabled: true, player_health: 100, respawn_seconds: 4 },
+  settings: { max_players: 4, enemies_enabled: true, player_health: 100, respawn_seconds: 4, game_mode: 'bots_only', bot_count: 3, bot_skill: 2, special_gifts_enabled: true },
+  bots: new Map(), botConfigSignature: '', botLastSync: 0, botSnapshotBusy: false,
   players: new Map(), avatars: new Map(),
   sdkPromise: null, lastStatus: '', dropTimer: null
 };
@@ -944,7 +957,7 @@ function mpCreateAvatar(userId, name) {
   mpVoxelGrid(rightArm,2,3,2,.052,uniform,[0,-.065,0]);
   mpVoxelGrid(rightArm,2,2,2,.052,armor,[0,-.19,-.025]);
   mpVoxelGrid(rightArm,2,1,2,.045,black,[0,-.275,-.065]);
-  const rifle = mpBuildVoxelRifle(0, root); rifle.position.set(0,.565,-.165); rifle.rotation.x=.035; rifle.rotation.y=0;
+  const rifle = mpBuildVoxelRifle(0, root); rifle.position.set(.215,.565,-.035); rifle.rotation.x=.035; rifle.rotation.y=0;
   const hitMaterial = new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
   const hitMeshes=[];
   for (const [w,h,d,x,y,z] of [[.37,.39,.25,0,.64,0],[.20,.19,.20,0,.87,0],[.30,.34,.24,-.105,.23,0],[.30,.34,.24,.105,.23,0]]) {
@@ -955,7 +968,7 @@ function mpCreateAvatar(userId, name) {
   root.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow=true; o.receiveShadow=true; } });
   root.visible = false; scene.add(root);
   const avatar = {root,target:new THREE.Vector3(player.x,0,player.z),targetYaw:0,lastSeen:0,name,
-    leftLeg,rightLeg,leftArm,rightArm,rifle,hitMeshes,label,walkPhase:0,moving:false,hp:100,maxHp:100,
+    leftLeg,rightLeg,leftArm,rightArm,rifle,hitMeshes,label,walkPhase:0,moving:false,aiming:false,hp:100,maxHp:100,
     weaponIndex:0,reloading:false,alive:true,deathAt:0,uiKey:'',flashAt:0};
   mp.avatars.set(userId,avatar); return avatar;
 }
@@ -1021,7 +1034,7 @@ function mpHandlePlayerState(payload) {
   avatar.targetYaw = yaw;
   avatar.moving = !!payload.moving;
   avatar.weaponIndex = Number.isInteger(payload.weapon_index) ? Math.max(0,Math.min(4,payload.weapon_index)) : avatar.weaponIndex;
-  avatar.reloading = !!payload.reloading;
+  avatar.reloading = !!payload.reloading; avatar.aiming = !!payload.aiming;
   avatar.invisible = !!payload.invisible; avatar.revealed = !!payload.revealed;
   avatar.maxHp = Number.isFinite(Number(payload.max_hp)) ? Math.max(1,Math.min(2000,Number(payload.max_hp))) : avatar.maxHp;
   avatar.hp = Number.isFinite(Number(payload.hp)) ? Math.max(0,Math.min(avatar.maxHp,Number(payload.hp))) : avatar.hp;
@@ -1031,7 +1044,7 @@ function mpHandlePlayerState(payload) {
   avatar.lastSeen = performance.now();
   if (avatar.weaponIndex !== avatar._builtWeaponIndex) {
     if (avatar.rifle) { avatar.root.remove(avatar.rifle); avatar.rifle.traverse(o=>{o.geometry?.dispose();if(o.material)o.material.dispose()}); }
-    avatar.rifle = mpBuildVoxelRifle(avatar.weaponIndex, avatar.root); avatar.rifle.position.set(0,.565,-.165); avatar.rifle.rotation.x=.035; avatar.rifle.rotation.y=0;
+    avatar.rifle = mpBuildVoxelRifle(avatar.weaponIndex, avatar.root); avatar.rifle.position.set(.215,.565,-.035); avatar.rifle.rotation.x=.035; avatar.rifle.rotation.y=0;
     avatar._builtWeaponIndex = avatar.weaponIndex;
   }
   mpUpdateAvatarLabel(avatar);
@@ -1050,7 +1063,7 @@ async function mpBroadcastLocalState() {
     yaw: Math.round(player.yaw * 1000) / 1000,
     pitch: Math.round(player.pitch * 1000) / 1000,
     moving: Math.hypot(player.vx || 0, player.vz || 0) > .35,
-    weapon_index: weaponIndex, reloading: !!reloading || (weaponIndex === 4 && rpgCooldown > 0),
+    weapon_index: weaponIndex, reloading: !!reloading || (weaponIndex === 4 && rpgCooldown > 0), aiming: !!aiming,
     invisible: !!(perk.invisible>0), revealed: !!(perk.exposed>0),
     hp: mpCombatHealth, max_hp: mpCombatMaxHealth, alive: mpCombatHealth > 0,
     active: !!gameActive,
@@ -1090,12 +1103,14 @@ function mpUpdateAvatars(dt) {
     const swing=walking?Math.sin(avatar.walkPhase)*.66:0;
     avatar.leftLeg.rotation.x += (swing-avatar.leftLeg.rotation.x)*(1-Math.exp(-15*dt));
     avatar.rightLeg.rotation.x += (-swing-avatar.rightLeg.rotation.x)*(1-Math.exp(-15*dt));
-    avatar.leftArm.rotation.x += ((walking?-swing*.16:.12)-avatar.leftArm.rotation.x)*(1-Math.exp(-11*dt));
-    avatar.rightArm.rotation.x += ((walking?swing*.12:.16)-avatar.rightArm.rotation.x)*(1-Math.exp(-11*dt));
+    avatar.leftArm.rotation.x += (((avatar.aiming?.62:walking?-swing*.16:.12))-avatar.leftArm.rotation.x)*(1-Math.exp(-11*dt));
+    avatar.rightArm.rotation.x += (((avatar.aiming?.42:walking?swing*.12:.16))-avatar.rightArm.rotation.x)*(1-Math.exp(-11*dt));
     const dip=avatar.reloading ? .13 + Math.abs(Math.sin(now/210))*.025 : 0;
-    avatar.rifle.position.y += ((.565-dip)-avatar.rifle.position.y)*(1-Math.exp(-13*dt));
-    avatar.rifle.position.z += ((avatar.reloading?-.115:-.165)-avatar.rifle.position.z)*(1-Math.exp(-13*dt));
-    avatar.rifle.rotation.x += ((avatar.reloading?.48:.035)-avatar.rifle.rotation.x)*(1-Math.exp(-11*dt));
+    const rifleX=avatar.aiming?.13:.215,rifleY=(avatar.aiming?.73:.565)-dip,rifleZ=avatar.aiming?-.15:(avatar.reloading?-.115:-.035);
+    avatar.rifle.position.x += (rifleX-avatar.rifle.position.x)*(1-Math.exp(-13*dt));
+    avatar.rifle.position.y += (rifleY-avatar.rifle.position.y)*(1-Math.exp(-13*dt));
+    avatar.rifle.position.z += (rifleZ-avatar.rifle.position.z)*(1-Math.exp(-13*dt));
+    avatar.rifle.rotation.x += ((avatar.reloading?.48:avatar.aiming?.02:.035)-avatar.rifle.rotation.x)*(1-Math.exp(-11*dt));
     avatar.root.position.y += (0-avatar.root.position.y)*(1-Math.exp(-16*dt));
   }
 }
@@ -1317,6 +1332,10 @@ async function mpActivateRoom(room) {
     .on('broadcast', { event: 'player_state' }, ({ payload }) => mpHandlePlayerState(payload))
     .on('broadcast', { event: 'player_hit' }, ({ payload }) => mpHandlePlayerHit(payload))
     .on('broadcast', { event: 'player_fire' }, ({ payload }) => mpHandlePlayerFire(payload))
+    .on('broadcast', { event: 'bot_state' }, ({ payload }) => mpApplyBotSnapshot(payload))
+    .on('broadcast', { event: 'bot_hit' }, ({ payload }) => mpHandleBotHitRequest(payload))
+    .on('broadcast', { event: 'bot_shot' }, ({ payload }) => mpHandleBotShotVisual(payload))
+    .on('broadcast', { event: 'bot_player_hit' }, ({ payload }) => mpHandleBotPlayerHit(payload))
     .on('broadcast', { event: 'room_settings' }, ({ payload }) => mpHandleRoomSettings(payload))
     .on('broadcast', { event: 'special_drop_state' }, ({ payload }) => mpApplyDropState(payload))
     .on('broadcast', { event: 'special_drop_claimed' }, ({ payload }) => { if(payload?.drop_id===mpDropState?.drop_id) mpApplyDropState({...mpDropState,status:'claimed',claimed_by:payload.claimed_by}); });
@@ -1334,6 +1353,8 @@ async function mpActivateRoom(room) {
           mpStartHeartbeat();
           mpStartDropScheduler();
           mpReconcilePresence();
+          mpEnsureBotAuthority();
+          mpBroadcastBotSnapshot(true);
           if (!settled) { settled = true; clearTimeout(timer); resolve(); }
         } catch (error) {
           mp.connected = false;
@@ -1405,7 +1426,8 @@ async function mpLeaveRoom(silent = false) {
   }
   mp.channel = null; mp.room = null; mp.players.clear();
   $('hud')?.classList.remove('mp-no-enemies'); $('bigmap')?.classList.remove('mp-no-enemies'); $('scoreboard')?.classList.remove('mp-no-enemies');
-  mp.settings = { max_players:4, enemies_enabled:true, player_health:100, respawn_seconds:4 };
+  mp.settings = { max_players:4, enemies_enabled:true, player_health:100, respawn_seconds:4, game_mode:'bots_only', bot_count:3, bot_skill:2, special_gifts_enabled:true };
+  mpClearBots(); mp.botConfigSignature='';
   mpCombatRespawnAt = 0; mpCombatMaxHealth = 100;
   if (mpCombatHud) mpCombatHud.style.display = 'none';
   mpCombatRespawnAt = 0; mpCombatHealth = 100;
@@ -1532,7 +1554,7 @@ function updatePerks(dt){mpBaseUpdatePerks(dt);for(const k of MP_EFFECT_KEYS){if
 }
 function mpGetNetworkEffects(){return {invisible:perk.invisible>0,revealed:perk.exposed>0};}
 function mpUpdateSpecialDropVisual(dt){
-  if(!mp.room||!mpSpecialDropStateIsUsable()) { if(mpDropVisual){scene.remove(mpDropVisual);mpDropVisual=null;} if(mpDropHud)mpDropHud.style.display='none'; return; }
+  if(!mp.room||mp.settings?.special_gifts_enabled===false||!mpSpecialDropStateIsUsable()) { if(mpDropVisual){scene.remove(mpDropVisual);mpDropVisual=null;} if(mpDropHud)mpDropHud.style.display='none'; return; }
   const d=mpDropState,now=Date.now(),markerAt=Date.parse(d.marker_at),spawnAt=Date.parse(d.spawn_at),claimAt=Date.parse(d.claim_at);
   if(!mpDropHud){mpDropHud=document.getElementById('mpDropHud');}
   if(d.status==='claimed'||d.status==='expired'){if(mpDropVisual){scene.remove(mpDropVisual);mpDropVisual=null;}if(mpDropHud)mpDropHud.style.display='none';return;}
@@ -1548,13 +1570,13 @@ function mpUpdateSpecialDropVisual(dt){
 }
 function mpSpecialDropStateIsUsable(){return !!(mpDropState&&mpDropState.drop_id&&['marking','falling','available','claimed','expired'].includes(mpDropState.status));}
 function mpApplyDropState(data){if(!data||!data.drop_id)return;if(mpDropState?.drop_id&&mpDropState.drop_id!==data.drop_id&&mpDropVisual){scene?.remove(mpDropVisual);mpDropVisual=null;}mpDropState=data;if(data.status==='claimed'||data.status==='expired'){if(mpDropVisual){scene?.remove(mpDropVisual);mpDropVisual=null;}if(mpDropHud)mpDropHud.style.display='none';}else if(data.status==='falling'||data.status==='available')mpDropState.status=data.status;}
-async function mpSyncSpecialDrop(){if(!mp.room||!mp.client||!mp.connected||!gameActive)return;try{
+async function mpSyncSpecialDrop(){if(!mp.room||mp.settings?.special_gifts_enabled===false||!mp.client||!mp.connected||!gameActive)return;try{
   let data,error;const host=mp.user?.id===mp.room.host_id;
   if(host){const p=randomGroundSpot()||new THREE.Vector3((limits.minX+limits.maxX)/2,.32,(limits.minZ+limits.maxZ)/2);({data,error}=await mp.client.rpc('ensure_room_special_drop',{p_room_id:mp.room.room_id,p_x:p.x,p_z:p.z}));}
   else ({data,error}=await mp.client.rpc('get_room_special_drop',{p_room_id:mp.room.room_id}));
   if(error)throw error;const state=mpUnwrapRpc(data);if(state?.drop_id){mpApplyDropState(state);if(host&&mp.channel)await mp.channel.send({type:'broadcast',event:'special_drop_state',payload:state});}
  }catch(e){console.warn('Special drop state sync failed',e);}}
-function mpStartDropScheduler(){if(mpDropSyncTimer)clearInterval(mpDropSyncTimer);mpSyncSpecialDrop();mpDropSyncTimer=setInterval(mpSyncSpecialDrop,10000);}
+function mpStartDropScheduler(){if(mpDropSyncTimer)clearInterval(mpDropSyncTimer);mpDropSyncTimer=null;if(!mp.room||mp.settings?.special_gifts_enabled===false)return;mpSyncSpecialDrop();mpDropSyncTimer=setInterval(mpSyncSpecialDrop,10000);}
 async function mpClaimSpecialDrop(){if(!mp.room||!mp.client||!mpDropState?.drop_id||mpDropClaimPending)return;mpDropClaimPending=true;try{
   const {data,error}=await mp.client.rpc('claim_room_special_drop',{p_room_id:mp.room.room_id,p_drop_id:mpDropState.drop_id,p_player_x:Number(player.x),p_player_z:Number(player.z)});if(error)throw error;const result=mpUnwrapRpc(data);if(!result?.claimed||!result?.effect_code)throw new Error('המתנה כבר נאספה על ידי שחקן אחר.');
   mpApplySpecialEffect(result.effect_code);mpApplyDropState({ ...mpDropState,status:'claimed',claimed_by:mp.user.id });
@@ -1562,23 +1584,320 @@ async function mpClaimSpecialDrop(){if(!mp.room||!mp.client||!mpDropState?.drop_
  }catch(e){toast(e?.message||'המתנה כבר נאספה');if(/כבר|נאספה|claimed/i.test(e?.message||''))mpApplyDropState({...mpDropState,status:'claimed'});}finally{mpDropClaimPending=false;}}
 function mpUpdateSpecialDrop(dt){mpUpdateSpecialDropVisual(dt);}
 function mpRefreshAvatarVisibility(a){if(!a)return;const alive=a.alive!==false;const hidden=!!a.invisible&&!mpHasInfrared()&&!a.revealed;a.root.visible=alive&&!hidden&&performance.now()-a.lastSeen<4500;}
-function mpFillHostSettingsBase(){const set=mp.settings||{};if($('mpMaxPlayers'))$('mpMaxPlayers').value=String(set.max_players||4);if($('mpEnemies'))$('mpEnemies').value=String(set.enemies_enabled!==false);if($('mpHealth'))$('mpHealth').value=String(set.player_health||100);if($('mpRespawn'))$('mpRespawn').value=String(set.respawn_seconds||4);}
-function mpApplyRoomSettings(settings){
-  const incoming=settings&&typeof settings==='object'?settings:{};
-  const oldMax=Math.max(1,mpCombatMaxHealth||100);
-  const healthRatio=Math.max(0,Math.min(1,mpCombatHealth/oldMax));
-  mp.settings={max_players:[2,3,4].includes(Number(incoming.max_players))?Number(incoming.max_players):4,enemies_enabled:incoming.enemies_enabled!==false,player_health:[100,200,500,700,1000].includes(Number(incoming.player_health))?Number(incoming.player_health):100,respawn_seconds:[2,4,6].includes(Number(incoming.respawn_seconds))?Number(incoming.respawn_seconds):4};
-  mpCombatMaxHealth=mpEffectiveMaxHealth();
-  if(mp.room)mpSetCombatHealth(Math.round(healthRatio*mpCombatMaxHealth));
-  const noEnemies=!!mp.room&&!mp.settings.enemies_enabled;
-  $('hud')?.classList.toggle('mp-no-enemies',noEnemies);
-  $('bigmap')?.classList.toggle('mp-no-enemies',noEnemies);
-  $('scoreboard')?.classList.toggle('mp-no-enemies',noEnemies);
-  mpRenderPlayerList();mpRenderUI();
-  if(noEnemies)mpHidePveActors();
-  else {for(const d of drones)if(d.userData?.active)d.visible=true;if(S3?.ship)S3.ship.visible=true;if(S3?.tank)S3.tank.visible=true;}
+function mpFillHostSettingsBase(){
+ const set=mp.settings||{},mode=set.game_mode==='bots_players'?'bots_players':'bots_only';
+ if($('mpMaxPlayers'))$('mpMaxPlayers').value=String(set.max_players||4);
+ if($('mpEnemies'))$('mpEnemies').value=String(set.enemies_enabled!==false);
+ if($('mpHealth'))$('mpHealth').value=String(set.player_health||100);
+ if($('mpRespawn'))$('mpRespawn').value=String(set.respawn_seconds||4);
+ if($('mpGameMode'))$('mpGameMode').value=mode;
+ if($('mpBotCount'))$('mpBotCount').value=mode==='bots_players'?'random':String(set.bot_count==='random'?3:(set.bot_count??3));
+ if($('mpBotSkill'))$('mpBotSkill').value=mode==='bots_players'?'random':String(set.bot_skill==='random'?2:(set.bot_skill??2));
+ if($('mpSpecialGifts'))$('mpSpecialGifts').value=String(set.special_gifts_enabled!==false);
+ mpUpdateBotModeHint();
 }
-async function mpSaveRoomSettings(){if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||mp.connecting)return;const settings={max_players:Number($('mpMaxPlayers').value),enemies_enabled:$('mpEnemies').value==='true',player_health:Number($('mpHealth').value),respawn_seconds:Number($('mpRespawn').value)};if(![2,3,4].includes(settings.max_players)||![100,200,500,700,1000].includes(settings.player_health)||![2,4,6].includes(settings.respawn_seconds)){mpSetStatus('אחת מהגדרות החדר אינה תקינה.','error');return;}mpSetStatus('שומר הגדרות חדר בשרת...');try{const {data,error}=await mp.client.rpc('update_game_room_settings',{p_room_id:mp.room.room_id,p_settings:settings});if(error)throw error;mpApplyRoomSettings(mpUnwrapRpc(data)?.settings||settings);if(mp.room)mp.room.settings=mp.settings;if(mp.channel)await mp.channel.send({type:'broadcast',event:'room_settings',payload:{settings:mp.settings,host_id:mp.user.id}});mpSetStatus('הגדרות החדר נשמרו וסונכרנו לכל השחקנים.','connected');}catch(error){console.error('Room settings update failed:',error);mpSetStatus('לא ניתן לשמור הגדרות: '+(error?.message||String(error)),'error');}}
+function mpApplyRoomSettings(settings){
+ const incoming=settings&&typeof settings==='object'?settings:{};
+ const oldMax=Math.max(1,mpCombatMaxHealth||100),healthRatio=Math.max(0,Math.min(1,mpCombatHealth/oldMax));
+ const mode=incoming.game_mode==='bots_players'?'bots_players':'bots_only';
+ const countRaw=incoming.bot_count??(mode==='bots_players'?'random':3);
+ const skillRaw=incoming.bot_skill??(mode==='bots_players'?'random':2);
+ const botCount=countRaw==='random'?'random':Math.max(1,Math.min(6,Math.round(Number(countRaw)||3)));
+ const botSkill=skillRaw==='random'?'random':Math.max(1,Math.min(4,Math.round(Number(skillRaw)||2)));
+ mp.settings={
+   ...incoming,
+   max_players:[2,3,4].includes(Number(incoming.max_players))?Number(incoming.max_players):4,
+   enemies_enabled:incoming.enemies_enabled!==false,
+   player_health:[100,200,500,700,1000].includes(Number(incoming.player_health))?Number(incoming.player_health):100,
+   respawn_seconds:[2,4,6].includes(Number(incoming.respawn_seconds))?Number(incoming.respawn_seconds):4,
+   game_mode:mode,bot_count:botCount,bot_skill:botSkill,special_gifts_enabled:incoming.special_gifts_enabled!==false
+ };
+ mpCombatMaxHealth=mpEffectiveMaxHealth();
+ if(mp.room)mpSetCombatHealth(Math.round(healthRatio*mpCombatMaxHealth));
+ const noEnemies=!!mp.room&&!mp.settings.enemies_enabled;
+ $('hud')?.classList.toggle('mp-no-enemies',noEnemies);$('bigmap')?.classList.toggle('mp-no-enemies',noEnemies);$('scoreboard')?.classList.toggle('mp-no-enemies',noEnemies);
+ mpRenderPlayerList();mpRenderUI();
+ if(noEnemies)mpHidePveActors();else{for(const d of drones)if(d.userData?.active)d.visible=true;if(S3?.ship)S3.ship.visible=true;if(S3?.tank)S3.tank.visible=true;}
+ if(mp.room){mpStartDropScheduler();mpEnsureBotAuthority();}
+}
+async function mpSaveRoomSettings(){
+ if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||mp.connecting)return;
+ const settings={
+  max_players:Number($('mpMaxPlayers').value),enemies_enabled:$('mpEnemies').value==='true',
+  player_health:Number($('mpHealth').value),respawn_seconds:Number($('mpRespawn').value),
+  game_mode:$('mpGameMode').value==='bots_players'?'bots_players':'bots_only',
+  bot_count:$('mpGameMode').value==='bots_players'?'random':Number($('mpBotCount').value),
+  bot_skill:$('mpGameMode').value==='bots_players'?'random':Number($('mpBotSkill').value),
+  special_gifts_enabled:$('mpSpecialGifts').value==='true'
+ };
+ if(![2,3,4].includes(settings.max_players)||![100,200,500,700,1000].includes(settings.player_health)||![2,4,6].includes(settings.respawn_seconds)||!(settings.bot_count==='random'||[1,2,3,4,5,6].includes(settings.bot_count))||!(settings.bot_skill==='random'||[1,2,3,4].includes(settings.bot_skill))){mpSetStatus('אחת מהגדרות החדר אינה תקינה.','error');return;}
+ mpSetStatus('שומר הגדרות חדר ומעדכן את הבוטים...');
+ try{
+  let persisted={};
+  const {data,error}=await mp.client.rpc('update_game_room_settings',{p_room_id:mp.room.room_id,p_settings:settings});
+  if(error)throw error;
+  persisted=mpUnwrapRpc(data)?.settings||{};
+  const merged={...(mp.settings||{}),...settings,...persisted};
+  // The host broadcast carries the full settings object even when an older RPC response omits newer keys.
+  mpApplyRoomSettings(merged);if(mp.room)mp.room.settings=mp.settings;
+  if(mp.channel)await mp.channel.send({type:'broadcast',event:'room_settings',payload:{settings:mp.settings,host_id:mp.user.id}});
+  mpEnsureBotAuthority();mpBroadcastBotSnapshot(true);
+  mpSetStatus('ההגדרות נשמרו וסונכרנו. הבוטים והמתנות עודכנו.','connected');
+ }catch(error){console.error('Room settings update failed:',error);mpSetStatus('לא ניתן לשמור הגדרות: '+(error?.message||String(error)),'error');}
+}
+
+/* ===== AI combat bots: host-authoritative movement, awareness, accuracy and health ===== */
+const MP_BOT_SKILLS={
+  1:{name:'מתחיל',detect:10,move:1.25,accuracy:.42,movingFactor:.28,fireRate:1.55,damage:5},
+  2:{name:'רגיל',detect:16,move:1.55,accuracy:.56,movingFactor:.43,fireRate:1.25,damage:7},
+  3:{name:'מתקדם',detect:23,move:1.9,accuracy:.70,movingFactor:.60,fireRate:1.00,damage:9},
+  4:{name:'מומחה',detect:30,move:2.2,accuracy:.82,movingFactor:.73,fireRate:.82,damage:11}
+};
+function mpUpdateBotModeHint(){
+ const mode=$('mpGameMode')?.value||mp.settings?.game_mode||'bots_only';
+ const mixed=mode==='bots_players';
+ const hint=$('mpBotModeHint');
+ if($('mpBotCount'))$('mpBotCount').disabled=mixed;
+ if($('mpBotSkill'))$('mpBotSkill').disabled=mixed;
+ if(hint)hint.textContent=mixed
+  ?'במצב משולב המשחק בוחר אוטומטית 1–6 בוטים ורמת מיומנות אקראית לכל בוט.'
+  :'במצב נגד בוטים בלבד בחר מספר מדויק של בוטים (1–6) ורמת מיומנות אחת (1–4) לכל הבוטים.';
+}
+function mpOnGameModeChange(){
+ const mode=$('mpGameMode')?.value||'bots_only';
+ if(mode==='bots_players'){$('mpBotCount').value='random';$('mpBotSkill').value='random';}
+ else{$('mpBotCount').value='3';$('mpBotSkill').value='2';}
+ mpUpdateBotModeHint();
+}
+function mpIsBotId(uid){return typeof uid==='string'&&uid.startsWith('bot:');}
+function mpBotRandomSpawn(){
+ const p=typeof findRandomDroneSpawn==='function'?findRandomDroneSpawn(null,5.5):null;
+ if(p)return {x:p.x,z:p.z};
+ const q=typeof randomGroundSpot==='function'?randomGroundSpot():null;
+ return q?{x:q.x,z:q.z}:{x:player.x+4,z:player.z+4};
+}
+function mpClearBots(){
+ if(!mp.bots)return;
+ for(const [id] of mp.bots){mpRemoveAvatar(id);mp.players.delete(id);}
+ mp.bots.clear();mpRenderPlayerList?.();
+}
+function mpResolveBotSettings(){
+ const mode=mp.settings?.game_mode==='bots_players'?'bots_players':'bots_only';
+ const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??3);
+ const count=mode==='bots_players'?1+Math.floor(Math.random()*6):Math.max(1,Math.min(6,Number(rawCount)||3));
+ const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??2);
+ return {mode,count,rawSkill};
+}
+function mpEnsureBotAuthority(){
+ if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||!scene||!THREE)return;
+ const mode=mp.settings?.game_mode==='bots_players'?'bots_players':'bots_only';
+ const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??3);
+ const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??2);
+ const signature=[mode,rawCount,rawSkill].join('|');
+ // Resolve random values only when the room configuration changes, never every frame.
+ if(signature===mp.botConfigSignature&&mp.bots.size>0)return;
+ const cfg=mpResolveBotSettings();
+ mpClearBots();mp.botConfigSignature=signature;
+ for(let i=0;i<cfg.count;i++){
+  const id=`bot:${mp.room.room_id}:${i+1}`;
+  const skill=cfg.mode==='bots_players'&&cfg.rawSkill==='random'?1+Math.floor(Math.random()*4):cfg.rawSkill==='random'?1+Math.floor(Math.random()*4):Math.max(1,Math.min(4,Number(cfg.rawSkill)||2));
+  const spawn=mpBotRandomSpawn(),name=['איתן','נועם','דניאל','אורי','רועי','אדם'][i]||`בוט ${i+1}`;
+  const avatar=mpCreateAvatar(id,name);if(!avatar)continue;
+  avatar.root.position.set(spawn.x,0,spawn.z);avatar.target.set(spawn.x,0,spawn.z);avatar.root.rotation.set(0,Math.random()*Math.PI*2,0);
+  avatar.name=name;avatar.hp=100;avatar.maxHp=100;avatar.alive=true;avatar.lastSeen=performance.now();avatar.moving=false;
+  avatar.weaponIndex=[0,1,2,3][Math.floor(Math.random()*4)];avatar._builtWeaponIndex=0;
+  if(avatar.weaponIndex!==0){avatar.rifle?.parent?.remove(avatar.rifle);avatar.rifle=mpBuildVoxelRifle(avatar.weaponIndex,avatar.root);avatar.rifle.position.set(.215,.565,-.035);avatar.rifle.rotation.set(.035,0,0);avatar._builtWeaponIndex=avatar.weaponIndex;}
+  const bot={id,name,skill,x:spawn.x,z:spawn.z,yaw:avatar.root.rotation.y,hp:100,maxHp:100,alive:true,respawnAt:0,goal:null,goalTimer:0,fireCooldown:.7+Math.random()*.9,alertUntil:0,targetId:null,avatar,patrolTimer:Math.random()*2,walkPhase:0};
+  mp.bots.set(id,bot);mp.players.set(id,{user_id:id,player_name:name,is_bot:true,skill});avatar.root.visible=true;
+ }
+ mpRenderPlayerList();mpBroadcastBotSnapshot(true);
+}
+function mpGetBotTargets(){
+ const targets=[];
+ if(mp.user&&mpCombatHealth>0&&mpCombatRespawnAt<=performance.now())targets.push({id:mp.user.id,x:player.x,z:player.z,y:player.feet+.72,moving:Math.hypot(player.vx||0,player.vz||0)>.4,local:true,avatar:null});
+ for(const [uid,avatar] of mp.avatars){
+  if(mpIsBotId(uid)||uid===mp.user?.id||!avatar.alive||performance.now()-avatar.lastSeen>1800)continue;
+  targets.push({id:uid,x:avatar.root.position.x,z:avatar.root.position.z,y:avatar.root.position.y+.72,moving:!!avatar.moving,local:false,avatar});
+ }
+ return targets;
+}
+function mpBotLineOfSight(bot,target){
+ const origin=new THREE.Vector3(bot.x,.72,bot.z),dest=new THREE.Vector3(target.x,target.y,target.z),delta=dest.clone().sub(origin),distance=delta.length();
+ if(distance<.01)return true;const block=traceWorld(origin,delta.normalize(),distance);return block===null||block>distance-.45;
+}
+function mpBotMove(bot,tx,tz,dt,speed){
+ const dx=tx-bot.x,dz=tz-bot.z,dist=Math.hypot(dx,dz);if(dist<.15)return false;
+ const forward=Math.atan2(dx,dz),angles=[0,-.55,.55,-1.05,1.05,-1.65,1.65,Math.PI];
+ let best=null,bestScore=-Infinity;
+ for(const off of angles){const a=forward+off,nx=bot.x+Math.sin(a)*speed*dt,nz=bot.z+Math.cos(a)*speed*dt;if(!nvOK(nx,nz,.27))continue;const after=Math.hypot(tx-nx,tz-nz),score=dist-after-Math.abs(off)*.035;if(score>bestScore){bestScore=score;best={x:nx,z:nz,a};}}
+ if(!best)return false;bot.x=best.x;bot.z=best.z;bot.yaw=best.a;return true;
+}
+function mpBotSetAvatar(bot){
+ const a=bot.avatar;if(!a)return;a.lastSeen=performance.now();a.target.set(bot.x,0,bot.z);a.targetYaw=bot.yaw;a.moving=!!bot.moving;a.aiming=!!bot.targetId;a.hp=bot.hp;a.maxHp=bot.maxHp;a.alive=bot.alive;a.weaponIndex=bot.weaponIndex;
+ if(a.weaponIndex!==a._builtWeaponIndex){a.rifle?.parent?.remove(a.rifle);a.rifle=mpBuildVoxelRifle(a.weaponIndex,a.root);a.rifle.position.set(.215,.565,-.035);a.rifle.rotation.set(.035,0,0);a._builtWeaponIndex=a.weaponIndex;}
+ mpUpdateAvatarLabel(a);a.root.visible=true;
+}
+function mpUpdateBots(dt){
+ if(!mp.room||!mp.connected||!mp.user||mp.room.host_id!==mp.user.id)return;
+ mpEnsureBotAuthority();
+ const now=performance.now();
+ if(!gameActive){
+  for(const bot of mp.bots.values())mpBotSetAvatar(bot);
+  if(now-mp.botLastSync>240)mpBroadcastBotSnapshot(false);
+  return;
+ }
+ const targets=mpGetBotTargets();
+ for(const bot of mp.bots.values()){
+  if(!bot.alive){if(now>=bot.respawnAt){const p=mpBotRandomSpawn();bot.x=p.x;bot.z=p.z;bot.hp=bot.maxHp;bot.alive=true;bot.goal=null;bot.alertUntil=0;bot.targetId=null;bot.fireCooldown=1;bot.avatar.root.rotation.z=0;bot.avatar.root.visible=true;}
+   else {mpBotSetAvatar(bot);continue;}}
+  let target=null;
+  if(bot.alertUntil>now&&bot.targetId)target=targets.find(t=>t.id===bot.targetId)||null;
+  if(!target){let nearest=Infinity;for(const candidate of targets){const d=Math.hypot(candidate.x-bot.x,candidate.z-bot.z),skill=MP_BOT_SKILLS[bot.skill];if(d<=skill.detect&&d<nearest&&mpBotLineOfSight(bot,candidate)){nearest=d;target=candidate;}}}
+  if(target){bot.targetId=target.id;bot.aiming=true;bot.alertUntil=Math.max(bot.alertUntil,now+700);}
+  else if(bot.alertUntil<=now){bot.targetId=null;}
+  bot.moving=false;
+  if(target){
+   const dx=target.x-bot.x,dz=target.z-bot.z,dist=Math.hypot(dx,dz);bot.yaw=Math.atan2(dx,dz);
+   const skill=MP_BOT_SKILLS[bot.skill];
+   if(dist>7.5)bot.moving=mpBotMove(bot,target.x,target.z,dt,skill.move);
+   else if(dist<4.2)bot.moving=mpBotMove(bot,bot.x-dx,bot.z-dz,dt,skill.move*.78);
+   const visible=dist<42&&mpBotLineOfSight(bot,target);
+   bot.fireCooldown-=dt;
+   if(visible&&bot.fireCooldown<=0){
+    const moving=!!target.moving,accuracy=skill.accuracy*(moving?skill.movingFactor:1)*THREE.MathUtils.clamp(1-dist/95,.58,1);
+    const hit=Math.random()<accuracy;
+    const origin=new THREE.Vector3(bot.x,.68,bot.z),end=new THREE.Vector3(target.x,target.y,target.z);
+    if(!hit){end.x+=(Math.random()-.5)*(2.8+dist*.10);end.y+=(Math.random()-.5)*(1.5+dist*.045);end.z+=(Math.random()-.5)*(2.8+dist*.10);}
+    mpBroadcastBotShotVisual({bot_id:bot.id,origin:{x:origin.x,y:origin.y,z:origin.z},end:{x:end.x,y:end.y,z:end.z},target_id:target.id,hit,damage:skill.damage});
+    if(hit){const payload={target_id:target.id,damage:skill.damage,bot_id:bot.id,sent_at:Date.now()};if(target.local)mpApplyBotPlayerHitLocal(payload);else if(mp.channel)mp.channel.send({type:'broadcast',event:'bot_player_hit',payload}).catch(()=>{});}
+    bot.fireCooldown=skill.fireRate*(.82+Math.random()*.36);
+   }
+  }else{
+   bot.aiming=false;bot.fireCooldown=Math.max(0,bot.fireCooldown-dt);
+   bot.patrolTimer-=dt;
+   if(!bot.goal||bot.patrolTimer<=0||Math.hypot(bot.goal.x-bot.x,bot.goal.z-bot.z)<.65){const p=mpBotRandomSpawn();bot.goal={x:p.x,z:p.z};bot.patrolTimer=3+Math.random()*4;}
+   if(bot.goal)bot.moving=mpBotMove(bot,bot.goal.x,bot.goal.z,dt,MP_BOT_SKILLS[bot.skill].move*.58);
+  }
+  mpBotSetAvatar(bot);
+ }
+ if(now-mp.botLastSync>240)mpBroadcastBotSnapshot(false);
+}
+function mpApplyBotPlayerHitLocal(payload){
+ if(!payload||payload.target_id!==mp.user?.id||mpCombatHealth<=0||mpCombatRespawnAt>performance.now()||performance.now()<invuln)return;
+ if(perk.guardHits>0&&perk.guardHitsTimer>0){perk.guardHits--;toast('מגן מיוחד חסם פגיעת בוט • נותרו '+perk.guardHits);mpUpdateEffectsHud();return;}
+ if(perk.guard){perk.guard=false;toast('ההגנה חסמה את פגיעת הבוט!');return;}
+ mpSetCombatHealth(mpCombatHealth-Math.max(1,Math.min(50,Number(payload.damage)||1)));
+ $('hud')?.classList.add('damage');setTimeout(()=>$('hud')?.classList.remove('damage'),180);
+ feed('בוט פגע בך: -'+Math.round(payload.damage));if(mpCombatHealth<=0)toast('נפסלת בקרב — חזרה לאחר '+mp.settings.respawn_seconds+' שניות');
+}
+function mpHandleBotPlayerHit(payload){mpApplyBotPlayerHitLocal(payload);}
+function mpShowBotShotVisual(payload){
+ if(!payload?.origin||!payload?.end)return;
+ const from=new THREE.Vector3(payload.origin.x,payload.origin.y,payload.origin.z),to=new THREE.Vector3(payload.end.x,payload.end.y,payload.end.z);
+ addTracer(from,to,0xffb36a);
+}
+function mpBroadcastBotShotVisual(payload){
+ mpShowBotShotVisual(payload);
+ if(mp.channel&&mp.connected&&mp.user?.id===mp.room?.host_id)mp.channel.send({type:'broadcast',event:'bot_shot',payload}).catch(()=>{});
+}
+function mpHandleBotShotVisual(payload){if(!payload||payload.bot_id===undefined)return;mpShowBotShotVisual(payload);}
+function mpBroadcastBotSnapshot(force=false){
+ if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||!mp.channel||!mp.connected||mp.botSnapshotBusy)return;
+ const now=performance.now();if(!force&&now-mp.botLastSync<240)return;mp.botLastSync=now;mp.botSnapshotBusy=true;
+ const bots=Array.from(mp.bots.values()).map(b=>({id:b.id,name:b.name,skill:b.skill,x:b.x,z:b.z,yaw:b.yaw,hp:b.hp,max_hp:b.maxHp,alive:b.alive,moving:b.moving,aiming:!!b.aiming,weapon_index:b.weaponIndex}));
+ mp.channel.send({type:'broadcast',event:'bot_state',payload:{host_id:mp.user.id,settings:mp.settings,bots,sent_at:Date.now()}}).catch(e=>console.warn('Bot snapshot failed',e)).finally(()=>{mp.botSnapshotBusy=false;});
+}
+function mpApplyBotSnapshot(payload){
+ if(!payload||!Array.isArray(payload.bots)||!mp.user)return;
+ if(mp.room?.host_id&&payload.host_id!==mp.room.host_id)return;
+ if(payload.settings){const keys=['max_players','enemies_enabled','player_health','respawn_seconds','game_mode','bot_count','bot_skill','special_gifts_enabled'];const changed=keys.some(k=>payload.settings[k]!==undefined&&payload.settings[k]!==mp.settings?.[k]);if(changed)mpApplyRoomSettings({...mp.settings,...payload.settings});}
+ if(payload.settings?.game_mode==='bots_only'&&mp.user.id!==mp.room?.host_id){
+  mpSetStatus('החדר מוגדר למשחק נגד בוטים בלבד. החיבור ייסגר.','error');
+  if(!mp._leavingBotsOnly){mp._leavingBotsOnly=true;setTimeout(()=>{mpLeaveRoom(true).finally(()=>{mp._leavingBotsOnly=false;mpSetStatus('לא ניתן להצטרף לחדר שמוגדר נגד בוטים בלבד.','error');});},350);}
+  return;
+ }
+ const incoming=new Set();
+ for(const data of payload.bots){
+  if(!data||!mpIsBotId(data.id))continue;incoming.add(data.id);
+  let bot=mp.bots.get(data.id),avatar=mpCreateAvatar(data.id,String(data.name||'בוט'));
+  if(!avatar)continue;
+  if(!bot){bot={id:data.id,name:data.name||'בוט',avatar};mp.bots.set(data.id,bot);}
+  Object.assign(bot,{name:String(data.name||'בוט'),skill:Math.max(1,Math.min(4,Number(data.skill)||2)),x:Number(data.x)||0,z:Number(data.z)||0,yaw:Number(data.yaw)||0,hp:Math.max(0,Number(data.hp)||0),maxHp:Math.max(1,Number(data.max_hp)||100),alive:data.alive!==false,moving:!!data.moving,aiming:!!data.aiming,weaponIndex:Math.max(0,Math.min(3,Number(data.weapon_index)||0)),avatar});
+  avatar.name=bot.name;avatar.target.set(bot.x,0,bot.z);avatar.targetYaw=bot.yaw;avatar.moving=bot.moving;avatar.aiming=bot.aiming;avatar.hp=bot.hp;avatar.maxHp=bot.maxHp;avatar.alive=bot.alive;avatar.lastSeen=performance.now();avatar.root.visible=true;
+  if(avatar.weaponIndex!==bot.weaponIndex||avatar._builtWeaponIndex===undefined||avatar._builtWeaponIndex!==bot.weaponIndex){avatar.weaponIndex=bot.weaponIndex;avatar.rifle?.parent?.remove(avatar.rifle);avatar.rifle=mpBuildVoxelRifle(bot.weaponIndex,avatar.root);avatar.rifle.position.set(.215,.565,-.035);avatar.rifle.rotation.set(.035,0,0);avatar._builtWeaponIndex=bot.weaponIndex;}
+  mpUpdateAvatarLabel(avatar);mp.players.set(bot.id,{user_id:bot.id,player_name:bot.name,is_bot:true,skill:bot.skill});
+ }
+ for(const id of Array.from(mp.bots.keys()))if(!incoming.has(id)){mpRemoveAvatar(id);mp.bots.delete(id);mp.players.delete(id);}
+ mpRenderPlayerList();
+}
+function mpHandleBotHitRequest(payload){
+ if(!payload||!mp.user||mp.room?.host_id!==mp.user.id||!mpIsBotId(payload.bot_id))return;
+ const bot=mp.bots.get(payload.bot_id);if(!bot||!bot.alive)return;
+ const attacker=String(payload.attacker_id||'');if(!attacker||(!mp.players.has(attacker)&&attacker!==mp.user.id))return;
+ const damage=Math.max(1,Math.min(120,Math.round(Number(payload.damage)||1)));
+ bot.hp=Math.max(0,bot.hp-damage);bot.alertTargetId=attacker;bot.targetId=attacker;bot.alertUntil=performance.now()+600000;
+ bot.avatar.hp=bot.hp;mpUpdateAvatarLabel(bot.avatar);
+ if(bot.hp<=0){bot.alive=false;bot.respawnAt=performance.now()+3500;bot.avatar.alive=false;bot.avatar.deathAt=performance.now();bot.avatar.target.set(bot.x,0,bot.z);feed('הבסת בוט: '+bot.name);}
+ mpBroadcastBotSnapshot(true);
+}
+function mpTryHitRemoteBots(origin,direction,damage){
+ if(!mp.connected||!mp.channel||!mp.user||!gameActive)return;
+ const ray=new THREE.Raycaster(origin,direction.clone().normalize(),0,85);let best=null;
+ for(const [uid,avatar] of mp.avatars){
+  if(!avatar.root.visible||performance.now()-avatar.lastSeen>1800||!avatar.alive)continue;
+  const hits=ray.intersectObjects(avatar.hitMeshes,false);
+  if(hits.length&&(!best||hits[0].distance<best.distance))best={uid,distance:hits[0].distance};
+ }
+ if(!best)return;const wallDistance=traceWorld(origin,direction,85);if(wallDistance!==null&&wallDistance+.08<best.distance)return;
+ if(mpIsBotId(best.uid)){
+  const payload={bot_id:best.uid,attacker_id:mp.user.id,damage:Math.max(1,Math.min(120,Math.round(damage))),sent_at:Date.now()};
+  if(mp.room?.host_id===mp.user.id)mpHandleBotHitRequest(payload);else mp.channel.send({type:'broadcast',event:'bot_hit',payload}).catch(err=>console.warn('Bot hit event failed',err));
+  feed('פגעת בבוט');return;
+ }
+ mp.channel.send({type:'broadcast',event:'player_hit',payload:{target_id:best.uid,attacker_id:mp.user.id,damage:Math.max(1,Math.min(120,Math.round(damage))),sent_at:Date.now()}}).catch(err=>console.warn('PvP hit event failed',err));
+ feed('פגעת בשחקן מרוחק');
+}
+function mpReconcilePresenceBots(){
+ if(!mp.channel||!mp.user)return;const next=new Map(),state=mp.channel.presenceState();
+ for(const [key,metas] of Object.entries(state||{}))for(const meta of(Array.isArray(metas)?metas:[])){const uid=String(meta.user_id||key||'');if(uid&&!next.has(uid))next.set(uid,{user_id:uid,player_name:String(meta.player_name||'שחקן').slice(0,20)});}
+ for(const [id,bot] of mp.bots)next.set(id,{user_id:id,player_name:bot.name,is_bot:true,skill:bot.skill});
+ mp.players=next;
+ for(const [uid,p] of next){if(uid!==mp.user.id){const avatar=mpCreateAvatar(uid,p.player_name);if(avatar)avatar.name=p.player_name;}}
+ for(const uid of Array.from(mp.avatars.keys()))if(!next.has(uid))mpRemoveAvatar(uid);
+ mpRenderPlayerList();
+}
+function mpRenderPlayerListBots(){
+ const host=$('mpPlayers');if(!host)return;host.replaceChildren();
+ const users=Array.from(mp.players.values()).sort((a,b)=>{if(a.is_bot!==b.is_bot)return a.is_bot?1:-1;if(a.user_id===mp.room?.host_id)return-1;if(b.user_id===mp.room?.host_id)return 1;return a.player_name.localeCompare(b.player_name,'he');});
+ const humans=users.filter(u=>!u.is_bot);$('mpCount').textContent=`${humans.length} / ${(mp.settings?.max_players||MP_MAX_PLAYERS)} שחקנים • ${users.length-humans.length} בוטים`;
+ if(!users.length){const empty=document.createElement('div');empty.className='mp-player';empty.textContent='ממתין לשחקנים ולבוטים...';host.appendChild(empty);return;}
+ for(const p of users){const row=document.createElement('div');row.className='mp-player';const name=document.createElement('span');name.className='mp-player-name';name.textContent=p.player_name||(p.is_bot?'בוט':'שחקן');const tag=document.createElement('span');tag.className='mp-player-tag';tag.textContent=p.is_bot?`בוט • רמה ${p.skill||2}`:p.user_id===mp.user?.id?'אתה':p.user_id===mp.room?.host_id?'מארח':'מחובר';row.append(name,tag);host.appendChild(row);}
+}
+function mpFillHostSettingsBots(){mpFillHostSettingsBase();}
+function mpHandleRoomSettingsBots(payload){
+ if(!payload||payload.host_id!==mp.room?.host_id||!mp.room)return;
+ const incoming=payload.settings&&typeof payload.settings==='object'?payload.settings:null;
+ if(incoming){mpApplyRoomSettings({...mp.settings,...incoming});if(mp.room)mp.room.settings=mp.settings;mpSetStatus('מנהל החדר עדכן את הגדרות המשחק.','connected');return;}
+ mp.client?.rpc('get_game_room_settings',{p_room_id:mp.room.room_id}).then(({data,error})=>{if(error)throw error;const confirmed=mpUnwrapRpc(data);mpApplyRoomSettings(confirmed?.settings||mp.settings);}).catch(error=>{console.warn('Could not confirm room settings:',error);});
+}
+function updateMultiplayerBots(dt){
+ mpUpdateCombat();mpUpdateBots(dt);mpUpdateSpecialDrop(dt);
+ if(mp.connected&&performance.now()-mp.lastSend>=MP_POSITION_INTERVAL){mp.lastSend=performance.now();mpBroadcastLocalState();}
+ mpUpdateAvatars(dt);
+}
+const mpLeaveRoomOriginal=mpLeaveRoom;
+async function mpLeaveRoomBots(silent=false){mpClearBots();mp.botConfigSignature='';return mpLeaveRoomOriginal(silent);}
+mpTryHitRemote=mpTryHitRemoteBots;
+mpReconcilePresence=mpReconcilePresenceBots;
+mpRenderPlayerList=mpRenderPlayerListBots;
+mpFillHostSettings=mpFillHostSettingsBots;
+mpHandleRoomSettings=mpHandleRoomSettingsBots;
+updateMultiplayer=updateMultiplayerBots;
+mpLeaveRoom=mpLeaveRoomBots;
+// Change the bot defaults naturally when switching between the two room modes.
+$('mpGameMode')?.addEventListener('change',mpOnGameModeChange);
+mpUpdateBotModeHint();
+
 bootstrap();
 </script>
 </body></html>
