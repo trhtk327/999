@@ -71,6 +71,7 @@
 .mp-settings-title{font-size:13px;font-weight:900;color:#93eaff;letter-spacing:.5px}
 .mp-field select{width:100%;border:1px solid rgba(129,212,238,.35);border-radius:4px;background:#07131d;color:#effaff;padding:10px 12px;font:700 13px Arial,sans-serif;outline:none}
 .mp-field select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(120,232,255,.12)}
+.mp-field select:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35);border-style:dashed;color:#7f939e}
 .mp-host-settings .btn{padding:10px}.mp-host-settings .small{font-size:10px;color:#a5bac5;line-height:1.55}.mp-host-settings select:disabled{opacity:.75}
 .mp-fields{display:grid;gap:12px;margin:16px 0}
 .mp-field{display:flex;flex-direction:column;gap:7px;color:#a9c5d2;font-size:12px;font-weight:700}
@@ -155,14 +156,14 @@
 <div id="multiMenu" class="overlay"><div class="menu mp-menu"><div class="eyebrow">מצב רשת</div><h1>מרובה משתתפים<span>חדרים ושחקנים בזמן אמת</span></h1><p class="desc">צור חדר פרטי ושלח לחברים קוד מספרי בן ארבע ספרות, או הצטרף לחדר קיים. רשימת הנוכחים ותנועת השחקנים מתקבלות דרך חיבור אינטרנט אמיתי.</p><div class="mp-fields"><label class="mp-field">שם שיוצג לשחקנים<input id="mpName" maxlength="20" autocomplete="nickname" placeholder="לדוגמה: שחקן 1"></label><div class="two"><button id="mpCreate" class="btn primary">＋ צור חדר חדש</button><button id="mpJoin" class="btn secondary">הצטרף לחדר</button></div><label class="mp-field">קוד חדר<input id="mpCode" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" placeholder="הקלד קוד בן 4 ספרות"></label></div><div id="mpStatus" class="mp-status">ממתין להגדרת שרת Supabase</div><div id="mpRoomPanel" class="mp-room" style="display:none"><div class="mp-room-head"><div><small>קוד החדר שלך</small><strong id="mpRoomCode">0000</strong></div><button id="mpCopy" class="btn secondary mp-copy">העתק קוד</button></div><div id="mpHostSettings" class="mp-host-settings" style="display:none">
   <div class="mp-settings-title">הגדרות מנהל החדר</div>
   <label class="mp-field">מצב משחק
-    <select id="mpGameMode"><option value="bots_only" selected>נגד בוטים בלבד</option><option value="bots_players">בוטים וגם שחקנים</option></select>
+    <select id="mpGameMode"><option value="bots_only" selected>נגד בוטים בלבד</option><option value="bots_players">בוטים וגם שחקנים</option><option value="no_bots">ללא בוטים</option></select>
   </label>
   <div class="two">
     <label class="mp-field">מספר בוטים
-      <select id="mpBotCount"><option value="3" selected>3 בוטים</option><option value="1">1 בוט</option><option value="2">2 בוטים</option><option value="4">4 בוטים</option><option value="5">5 בוטים</option><option value="6">6 בוטים</option><option value="random">אקראי (1–6)</option></select>
+      <select id="mpBotCount"><option value="0" disabled>לא רלוונטי — ללא בוטים</option><option value="3" selected>3 בוטים</option><option value="1">1 בוט</option><option value="2">2 בוטים</option><option value="4">4 בוטים</option><option value="5">5 בוטים</option><option value="6">6 בוטים</option><option value="random">אקראי (1–6)</option></select>
     </label>
     <label class="mp-field">רמת מיומנות הבוטים
-      <select id="mpBotSkill"><option value="2" selected>רמה 2 — רגיל</option><option value="1">רמה 1 — מתחיל</option><option value="3">רמה 3 — מתקדם</option><option value="4">רמה 4 — מומחה</option><option value="random">אקראית לכל בוט</option></select>
+      <select id="mpBotSkill"><option value="0" disabled>לא רלוונטי — ללא בוטים</option><option value="2" selected>רמה 2 — רגיל</option><option value="1">רמה 1 — מתחיל</option><option value="3">רמה 3 — מתקדם</option><option value="4">רמה 4 — מומחה</option><option value="random">אקראית לכל בוט</option></select>
     </label>
   </div>
   <div class="small" id="mpBotModeHint">במצב נגד בוטים בלבד, מספר הבוטים ורמתם ייקבעו לפי הבחירה שלך.</div>
@@ -541,7 +542,7 @@ function drawWorldMap(cv,view){const ctx=cv.getContext('2d'),w=cv.width,h=cv.hei
  ctx.fillStyle='#ffb260';ctx.beginPath();ctx.arc(player.x,player.z,5*u,0,6.283);ctx.fill();ctx.strokeStyle='#ffb260';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(player.x,player.z);ctx.lineTo(player.x-Math.sin(player.yaw)*18*u,player.z-Math.cos(player.yaw)*18*u);ctx.stroke();ctx.restore()}
 function drawMiniMap(){drawWorldMap($('mapCanvas'),13);if(bigOn)drawWorldMap($('bigCanvas'))}
 function updateRain(dt){if(rain){const a=rain.geometry.attributes.position.array;for(let i=0;i<a.length;i+=6){a[i+1]-=dt*13;a[i+4]-=dt*13;if(a[i+4]<0){const x=THREE.MathUtils.randFloat(limits.minX,limits.maxX),y=THREE.MathUtils.randFloat(7,14),z=THREE.MathUtils.randFloat(limits.minZ,limits.maxZ);a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=x-.06;a[i+4]=y-.24;a[i+5]=z-.03}}rain.geometry.attributes.position.needsUpdate=true}}
-function updateWeapon(dt,t){if(!weaponRig)return;const speed=Math.min(1,Math.hypot(player.vx,player.vz)/5);weaponBob+=(speed*dt*7);const aimX=aiming?-.28:0,aimY=aiming?.12:0,aimZ=aiming?-.12:0;const rig=weaponRig;const def=weaponDefs[weaponIndex];const baseX=rig.userData.baseX,baseY=rig.userData.baseY,baseZ=rig.userData.baseZ;const reloadDrop=reloading?-.13:0,reloadTilt=reloading?-.88:0;rig.position.x+=(baseX+aimX+Math.sin(weaponBob)*.012*speed-rig.position.x)*(1-Math.exp(-12*dt));rig.position.y+=(baseY+aimY+reloadDrop+Math.abs(Math.cos(weaponBob))*.009*speed-rig.position.y)*(1-Math.exp(-12*dt));rig.position.z+=(baseZ+aimZ+(reloading?-.08:0)+weaponRecoil*.10-rig.position.z)*(1-Math.exp(-22*dt));rig.rotation.x+=(reloadTilt+weaponRecoil*.075-rig.rotation.x)*(1-Math.exp(-10*dt));weaponRecoil=Math.max(0,weaponRecoil-dt*5.7);if(flashTimer>0){flashTimer-=dt;if(weaponFlash){weaponFlash.visible=flashTimer>0;weaponFlash.scale.setScalar(1+Math.random()*.55)}}}
+function updateWeapon(dt,t){if(!weaponRig)return;const speed=Math.min(1,Math.hypot(player.vx,player.vz)/5);weaponBob+=(speed*dt*7);const aimX=aiming?-.08:0,aimY=aiming?.025:0,aimZ=0;const rig=weaponRig;const def=weaponDefs[weaponIndex];const baseX=rig.userData.baseX,baseY=rig.userData.baseY,baseZ=rig.userData.baseZ;const reloadDrop=reloading?-.13:0,reloadTilt=reloading?-.88:0;rig.position.x+=(baseX+aimX+Math.sin(weaponBob)*.012*speed-rig.position.x)*(1-Math.exp(-12*dt));rig.position.y+=(baseY+aimY+reloadDrop+Math.abs(Math.cos(weaponBob))*.009*speed-rig.position.y)*(1-Math.exp(-12*dt));rig.position.z+=(baseZ+aimZ+(reloading?-.08:0)+weaponRecoil*.10-rig.position.z)*(1-Math.exp(-22*dt));rig.rotation.x+=(reloadTilt+weaponRecoil*.075-rig.rotation.x)*(1-Math.exp(-10*dt));weaponRecoil=Math.max(0,weaponRecoil-dt*5.7);if(flashTimer>0){flashTimer-=dt;if(weaponFlash){weaponFlash.visible=flashTimer>0;weaponFlash.scale.setScalar(1+Math.random()*.55)}}}
 function updateHUD(dt){if(boundaryToast>0){boundaryToast-=dt;if(boundaryToast<=0)$('boundary').classList.remove('warn')}const near=Math.min(player.x-limits.minX,limits.maxX-player.x,player.z-limits.minZ,limits.maxZ-player.z);if(near<1.2)$('boundary').classList.add('warn');const deg=((THREE.MathUtils.radToDeg(player.yaw)%360)+360)%360;$('compass').textContent=`צפון — ${String(Math.round((360-deg)%360)).padStart(3,'0')}°`;drawMiniMap();updateDroneBars();const hp=Math.round(shield);$('shield').textContent=hp+'%';$('extraLife').classList.toggle('on',bonusLives>0);$('extraLife').textContent=bonusLives>0?'+'+bonusLives:'';updateRpgHud();const f=$('hpFill');f.style.width=hp+'%';f.style.background=hp>55?'linear-gradient(90deg,#2fd36b,#8dff9e)':hp>25?'linear-gradient(90deg,#e0a21d,#ffd45c)':'linear-gradient(90deg,#d6283b,#ff6b78)'}
 function updateDroneBars(){const box=$('dbars');if(mp.room&&mp.settings.enemies_enabled===false){if(box)box.querySelectorAll('.dbar').forEach(el=>{el.style.display='none'});return}for(const d of drones){const u=d.userData;if(!u.bar){const el=document.createElement('div');el.className='dbar';el.innerHTML='<b></b><span><i></i></span>';box.appendChild(el);u.bar=el}const el=u.bar;let show=false;if(u.active&&gameActive){const dist=camera.position.distanceTo(d.position);if(dist<36){const v=d.position.clone();v.y+=.32;v.project(camera);if(v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05){const dir=d.position.clone().sub(camera.position).normalize(),bd=traceWorld(camera.position,dir,dist);if(bd===null||bd>dist-.3){show=true;el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight)+'px';el.className='dbar'+(u.kind==='white'?'':' red');el.firstChild.textContent=kindName(u);el.lastChild.firstChild.style.width=Math.max(0,u.hp/u.maxHp*100)+'%'}}}}el.style.display=show?'block':'none'}}
 function tick(){requestAnimationFrame(tick);if(!renderer||!worldReady)return;const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;updateMultiplayer(dt);if(gameActive){if(!dead && !(mp.room && mpCombatRespawnAt>performance.now()))movement(dt);if(!mp.room || mp.settings.enemies_enabled){updateDrones(dt,t);updateS3(dt,t)}else mpHidePveActors();if(stage!==3)frozen=false;updatePerks(dt);updateRpgCooldown(dt);updateDemo(dt);updateIncoming(dt);updateProjectiles(dt);{const a0=ammo[weaponIndex];if(!reloading&&a0.mag<=0&&weaponIndex!==4&&!dead)reload()}updatePickups(dt);updateWeapon(dt,t);updateRain(dt);if(!demo&&!(S3&&(S3.phase==='intro'||S3.phase==='crashVideo'))){missionStats.totalSeconds+=dt;const stageStat=missionStats.stages[stage];if(stageStat)stageStat.seconds+=dt}timeLeft+=dt;if(reloading&&performance.now()>=reloadEnd)finishReload();if(weaponDefs[weaponIndex].auto&&keys.Mouse0)shoot();if(scoreboard){$('sbKills').textContent=totalKills;$('sbAccuracy').textContent=Math.min(100,shots?Math.round(hits/shots*100):0)+'%';$('sbShots').textContent=shots}$('timer').textContent=`${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(Math.max(0,Math.floor(timeLeft%60))).padStart(2,'0')}`;updateHUD(dt)}else{if(!mp.room || mp.settings.enemies_enabled)updateDrones(dt*.18,t);else mpHidePveActors();updateRain(dt*.6);if(weaponRig)updateWeapon(dt,t)}for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;if(tr.isMesh){tr.line.material.opacity=Math.max(0,tr.life/tr.max);tr.line.scale.multiplyScalar(1+dt*3)}else{tr.line.material.opacity=Math.max(0,tr.life/tr.max)}if(tr.life<=0){scene.remove(tr.line);tr.line.geometry.dispose();tr.line.material.dispose();tracers.splice(i,1)}}for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];if(p.burst){p.life-=dt;const q=1-p.life/p.max;p.burst.scale.setScalar(1+q*2.5);p.burst.children.forEach(o=>{o.material.opacity=Math.max(0,p.life/p.max)});if(p.life<=0){scene.remove(p.burst);p.burst.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});sparks.splice(i,1)}}else{const a=p.geometry.attributes.position.array,base=p.userData.base;for(let j=0;j<a.length;j+=3){a[j+1]=base[j+1]+Math.sin(t*1.5+j)*.13;a[j]+=Math.sin(t*.8+j)*.001}p.geometry.attributes.position.needsUpdate=true}}
@@ -1262,6 +1263,36 @@ function mpHidePveActors() {
   if ($('shipBombAlert')) $('shipBombAlert').style.display = 'none';
   if ($('bombhud')) $('bombhud').style.display = 'none';
 }
+// Preserve PVE actor visibility across live room-setting changes. The previous implementation
+// hid stage actors but did not remember each object's intended visibility for later re-enable.
+const mpHidePveActorsOriginal = mpHidePveActors;
+const mpPveVisibilityState = new WeakMap();
+function mpRememberPveObject(object){if(object?.isObject3D&&!mpPveVisibilityState.has(object))mpPveVisibilityState.set(object,object.visible);}
+function mpVisitPveObjects(){
+ for(const drone of drones||[])mpRememberPveObject(drone);
+ if(!S3)return;
+ for(const value of Object.values(S3)){
+  if(value?.isObject3D)mpRememberPveObject(value);
+  else if(value?.tele?.isObject3D)mpRememberPveObject(value.tele);
+  else if(Array.isArray(value))for(const object of value)mpRememberPveObject(object);
+ }
+}
+mpHidePveActors=function(){mpVisitPveObjects();mpHidePveActorsOriginal();};
+function mpRestorePveActors(){
+ for(const drone of drones||[]){
+  if(mpPveVisibilityState.has(drone)){drone.visible=mpPveVisibilityState.get(drone);mpPveVisibilityState.delete(drone);}
+  else drone.visible=!!drone.userData?.active;
+ }
+ if(S3){
+  for(const value of Object.values(S3)){
+   if(value?.isObject3D&&mpPveVisibilityState.has(value)){value.visible=mpPveVisibilityState.get(value);mpPveVisibilityState.delete(value);}
+   else if(value?.tele?.isObject3D&&mpPveVisibilityState.has(value.tele)){value.tele.visible=mpPveVisibilityState.get(value.tele);mpPveVisibilityState.delete(value.tele);}
+   else if(Array.isArray(value))for(const object of value){if(object?.isObject3D&&mpPveVisibilityState.has(object)){object.visible=mpPveVisibilityState.get(object);mpPveVisibilityState.delete(object);}}
+  }
+ }
+ if(typeof updateDroneBars==='function')updateDroneBars();
+}
+
 async function mpSaveRoomSettingsBase() {
   if (!mp.room || !mp.user || mp.room.host_id !== mp.user.id || mp.connecting) return;
   const settings = {
@@ -1585,59 +1616,80 @@ async function mpClaimSpecialDrop(){if(!mp.room||!mp.client||!mpDropState?.drop_
 function mpUpdateSpecialDrop(dt){mpUpdateSpecialDropVisual(dt);}
 function mpRefreshAvatarVisibility(a){if(!a)return;const alive=a.alive!==false;const hidden=!!a.invisible&&!mpHasInfrared()&&!a.revealed;a.root.visible=alive&&!hidden&&performance.now()-a.lastSeen<4500;}
 function mpFillHostSettingsBase(){
- const set=mp.settings||{},mode=set.game_mode==='bots_players'?'bots_players':'bots_only';
+ const set=mp.settings||{},mode=['bots_players','no_bots'].includes(set.game_mode)?set.game_mode:'bots_only';
  if($('mpMaxPlayers'))$('mpMaxPlayers').value=String(set.max_players||4);
  if($('mpEnemies'))$('mpEnemies').value=String(set.enemies_enabled!==false);
  if($('mpHealth'))$('mpHealth').value=String(set.player_health||100);
  if($('mpRespawn'))$('mpRespawn').value=String(set.respawn_seconds||4);
  if($('mpGameMode'))$('mpGameMode').value=mode;
- if($('mpBotCount'))$('mpBotCount').value=mode==='bots_players'?'random':String(set.bot_count==='random'?3:(set.bot_count??3));
- if($('mpBotSkill'))$('mpBotSkill').value=mode==='bots_players'?'random':String(set.bot_skill==='random'?2:(set.bot_skill??2));
+ if($('mpBotCount'))$('mpBotCount').value=mode==='bots_players'?'random':mode==='no_bots'?'0':String(set.bot_count==='random'?3:(set.bot_count??3));
+ if($('mpBotSkill'))$('mpBotSkill').value=mode==='bots_players'?'random':mode==='no_bots'?'0':String(set.bot_skill==='random'?2:(set.bot_skill??2));
  if($('mpSpecialGifts'))$('mpSpecialGifts').value=String(set.special_gifts_enabled!==false);
  mpUpdateBotModeHint();
 }
 function mpApplyRoomSettings(settings){
  const incoming=settings&&typeof settings==='object'?settings:{};
+ const previous=mp.settings||{};
+ const wasPveEnabled=previous.enemies_enabled!==false;
  const oldMax=Math.max(1,mpCombatMaxHealth||100),healthRatio=Math.max(0,Math.min(1,mpCombatHealth/oldMax));
- const mode=incoming.game_mode==='bots_players'?'bots_players':'bots_only';
- const countRaw=incoming.bot_count??(mode==='bots_players'?'random':3);
- const skillRaw=incoming.bot_skill??(mode==='bots_players'?'random':2);
- const botCount=countRaw==='random'?'random':Math.max(1,Math.min(6,Math.round(Number(countRaw)||3)));
- const botSkill=skillRaw==='random'?'random':Math.max(1,Math.min(4,Math.round(Number(skillRaw)||2)));
+ const mode=['bots_players','no_bots'].includes(incoming.game_mode)?incoming.game_mode:'bots_only';
+ const countRaw=incoming.bot_count??(mode==='bots_players'?'random':mode==='no_bots'?0:3);
+ const skillRaw=incoming.bot_skill??(mode==='bots_players'?'random':mode==='no_bots'?0:2);
+ const botCount=mode==='no_bots'?0:countRaw==='random'?'random':Math.max(1,Math.min(6,Math.round(Number(countRaw)||3)));
+ const botSkill=mode==='no_bots'?0:skillRaw==='random'?'random':Math.max(1,Math.min(4,Math.round(Number(skillRaw)||2)));
  mp.settings={
-   ...incoming,
-   max_players:[2,3,4].includes(Number(incoming.max_players))?Number(incoming.max_players):4,
-   enemies_enabled:incoming.enemies_enabled!==false,
-   player_health:[100,200,500,700,1000].includes(Number(incoming.player_health))?Number(incoming.player_health):100,
-   respawn_seconds:[2,4,6].includes(Number(incoming.respawn_seconds))?Number(incoming.respawn_seconds):4,
-   game_mode:mode,bot_count:botCount,bot_skill:botSkill,special_gifts_enabled:incoming.special_gifts_enabled!==false
+  ...incoming,
+  max_players:[2,3,4].includes(Number(incoming.max_players))?Number(incoming.max_players):4,
+  enemies_enabled:incoming.enemies_enabled!==false,
+  player_health:[100,200,500,700,1000].includes(Number(incoming.player_health))?Number(incoming.player_health):100,
+  respawn_seconds:[2,4,6].includes(Number(incoming.respawn_seconds))?Number(incoming.respawn_seconds):4,
+  game_mode:mode,bot_count:botCount,bot_skill:botSkill,
+  special_gifts_enabled:incoming.special_gifts_enabled!==false
  };
  mpCombatMaxHealth=mpEffectiveMaxHealth();
  if(mp.room)mpSetCombatHealth(Math.round(healthRatio*mpCombatMaxHealth));
  const noEnemies=!!mp.room&&!mp.settings.enemies_enabled;
  $('hud')?.classList.toggle('mp-no-enemies',noEnemies);$('bigmap')?.classList.toggle('mp-no-enemies',noEnemies);$('scoreboard')?.classList.toggle('mp-no-enemies',noEnemies);
+ if(noEnemies)mpHidePveActors();
+ else if(!wasPveEnabled)mpRestorePveActors();
+ else {
+  for(const d of drones)if(d.userData?.active)d.visible=true;
+  if(S3?.ship&&S3.phase!=='intro'&&S3.phase!=='crashVideo')S3.ship.visible=true;
+  if(S3?.tank)S3.tank.visible=true;
+ }
  mpRenderPlayerList();mpRenderUI();
- if(noEnemies)mpHidePveActors();else{for(const d of drones)if(d.userData?.active)d.visible=true;if(S3?.ship)S3.ship.visible=true;if(S3?.tank)S3.tank.visible=true;}
- if(mp.room){mpStartDropScheduler();mpEnsureBotAuthority();}
+ if(mp.room){
+  mpStartDropScheduler();
+  mpEnsureBotAuthority();
+  // Apply the PVE toggle immediately, not merely on the next room/game transition.
+  if(!mp.settings.enemies_enabled)mpHidePveActors();
+  else if(!wasPveEnabled)mpRestorePveActors();
+ }
 }
+
 async function mpSaveRoomSettings(){
  if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||mp.connecting)return;
  const settings={
   max_players:Number($('mpMaxPlayers').value),enemies_enabled:$('mpEnemies').value==='true',
   player_health:Number($('mpHealth').value),respawn_seconds:Number($('mpRespawn').value),
-  game_mode:$('mpGameMode').value==='bots_players'?'bots_players':'bots_only',
-  bot_count:$('mpGameMode').value==='bots_players'?'random':Number($('mpBotCount').value),
-  bot_skill:$('mpGameMode').value==='bots_players'?'random':Number($('mpBotSkill').value),
+  game_mode:['bots_players','no_bots'].includes($('mpGameMode').value)?$('mpGameMode').value:'bots_only',
+  bot_count:$('mpGameMode').value==='bots_players'?'random':$('mpGameMode').value==='no_bots'?0:Number($('mpBotCount').value),
+  bot_skill:$('mpGameMode').value==='bots_players'?'random':$('mpGameMode').value==='no_bots'?0:Number($('mpBotSkill').value),
   special_gifts_enabled:$('mpSpecialGifts').value==='true'
  };
- if(![2,3,4].includes(settings.max_players)||![100,200,500,700,1000].includes(settings.player_health)||![2,4,6].includes(settings.respawn_seconds)||!(settings.bot_count==='random'||[1,2,3,4,5,6].includes(settings.bot_count))||!(settings.bot_skill==='random'||[1,2,3,4].includes(settings.bot_skill))){mpSetStatus('אחת מהגדרות החדר אינה תקינה.','error');return;}
+ const botSettingsValid=settings.game_mode==='no_bots'
+  ?settings.bot_count===0&&settings.bot_skill===0
+  :settings.game_mode==='bots_players'
+   ?settings.bot_count==='random'&&settings.bot_skill==='random'
+   :[1,2,3,4,5,6].includes(settings.bot_count)&&[1,2,3,4].includes(settings.bot_skill);
+ if(![2,3,4].includes(settings.max_players)||![100,200,500,700,1000].includes(settings.player_health)||![2,4,6].includes(settings.respawn_seconds)||!botSettingsValid){mpSetStatus('אחת מהגדרות החדר אינה תקינה.','error');return;}
  mpSetStatus('שומר הגדרות חדר ומעדכן את הבוטים...');
  try{
   let persisted={};
   const {data,error}=await mp.client.rpc('update_game_room_settings',{p_room_id:mp.room.room_id,p_settings:settings});
   if(error)throw error;
   persisted=mpUnwrapRpc(data)?.settings||{};
-  const merged={...(mp.settings||{}),...settings,...persisted};
+  const merged={...(mp.settings||{}),...persisted,...settings};
   // The host broadcast carries the full settings object even when an older RPC response omits newer keys.
   mpApplyRoomSettings(merged);if(mp.room)mp.room.settings=mp.settings;
   if(mp.channel)await mp.channel.send({type:'broadcast',event:'room_settings',payload:{settings:mp.settings,host_id:mp.user.id}});
@@ -1655,17 +1707,20 @@ const MP_BOT_SKILLS={
 };
 function mpUpdateBotModeHint(){
  const mode=$('mpGameMode')?.value||mp.settings?.game_mode||'bots_only';
- const mixed=mode==='bots_players';
+ const disabled=mode==='bots_players'||mode==='no_bots';
  const hint=$('mpBotModeHint');
- if($('mpBotCount'))$('mpBotCount').disabled=mixed;
- if($('mpBotSkill'))$('mpBotSkill').disabled=mixed;
- if(hint)hint.textContent=mixed
-  ?'במצב משולב המשחק בוחר אוטומטית 1–6 בוטים ורמת מיומנות אקראית לכל בוט.'
-  :'במצב נגד בוטים בלבד בחר מספר מדויק של בוטים (1–6) ורמת מיומנות אחת (1–4) לכל הבוטים.';
+ if($('mpBotCount'))$('mpBotCount').disabled=disabled;
+ if($('mpBotSkill'))$('mpBotSkill').disabled=disabled;
+ if(hint)hint.textContent=mode==='no_bots'
+  ?'במצב זה לא יופיעו בוטים. הגדרות מספר הבוטים ורמתם אינן פעילות.'
+  :mode==='bots_players'
+   ?'במצב משולב המשחק בוחר אוטומטית 1–6 בוטים ורמת מיומנות אקראית לכל בוט.'
+   :'במצב נגד בוטים בלבד בחר מספר מדויק של בוטים (1–6) ורמת מיומנות אחת (1–4) לכל הבוטים.';
 }
 function mpOnGameModeChange(){
  const mode=$('mpGameMode')?.value||'bots_only';
  if(mode==='bots_players'){$('mpBotCount').value='random';$('mpBotSkill').value='random';}
+ else if(mode==='no_bots'){$('mpBotCount').value='0';$('mpBotSkill').value='0';}
  else{$('mpBotCount').value='3';$('mpBotSkill').value='2';}
  mpUpdateBotModeHint();
 }
@@ -1682,22 +1737,23 @@ function mpClearBots(){
  mp.bots.clear();mpRenderPlayerList?.();
 }
 function mpResolveBotSettings(){
- const mode=mp.settings?.game_mode==='bots_players'?'bots_players':'bots_only';
- const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??3);
- const count=mode==='bots_players'?1+Math.floor(Math.random()*6):Math.max(1,Math.min(6,Number(rawCount)||3));
- const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??2);
+ const mode=['bots_players','no_bots'].includes(mp.settings?.game_mode)?mp.settings.game_mode:'bots_only';
+ const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??(mode==='no_bots'?0:3));
+ const count=mode==='no_bots'?0:mode==='bots_players'?1+Math.floor(Math.random()*6):Math.max(1,Math.min(6,Number(rawCount)||3));
+ const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??(mode==='no_bots'?0:2));
  return {mode,count,rawSkill};
 }
 function mpEnsureBotAuthority(){
  if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||!scene||!THREE)return;
- const mode=mp.settings?.game_mode==='bots_players'?'bots_players':'bots_only';
- const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??3);
- const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??2);
+ const mode=['bots_players','no_bots'].includes(mp.settings?.game_mode)?mp.settings.game_mode:'bots_only';
+ const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??(mode==='no_bots'?0:3));
+ const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??(mode==='no_bots'?0:2));
  const signature=[mode,rawCount,rawSkill].join('|');
- // Resolve random values only when the room configuration changes, never every frame.
- if(signature===mp.botConfigSignature&&mp.bots.size>0)return;
+ // Mixed-mode randomness is resolved once per configuration; no-bots is a stable empty roster.
+ if(signature===mp.botConfigSignature&&(mode==='no_bots'?mp.bots.size===0:mp.bots.size>0))return;
  const cfg=mpResolveBotSettings();
  mpClearBots();mp.botConfigSignature=signature;
+ if(cfg.count===0){mpRenderPlayerList();mpBroadcastBotSnapshot(true);return;}
  for(let i=0;i<cfg.count;i++){
   const id=`bot:${mp.room.room_id}:${i+1}`;
   const skill=cfg.mode==='bots_players'&&cfg.rawSkill==='random'?1+Math.floor(Math.random()*4):cfg.rawSkill==='random'?1+Math.floor(Math.random()*4):Math.max(1,Math.min(4,Number(cfg.rawSkill)||2));
@@ -1886,7 +1942,7 @@ function updateMultiplayerBots(dt){
  mpUpdateAvatars(dt);
 }
 const mpLeaveRoomOriginal=mpLeaveRoom;
-async function mpLeaveRoomBots(silent=false){mpClearBots();mp.botConfigSignature='';return mpLeaveRoomOriginal(silent);}
+async function mpLeaveRoomBots(silent=false){mpClearBots();mp.botConfigSignature='';const result=await mpLeaveRoomOriginal(silent);mpRestorePveActors();return result;}
 mpTryHitRemote=mpTryHitRemoteBots;
 mpReconcilePresence=mpReconcilePresenceBots;
 mpRenderPlayerList=mpRenderPlayerListBots;
