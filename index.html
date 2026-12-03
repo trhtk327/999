@@ -169,7 +169,15 @@
       <select id="mpBotSkill"><option value="0" disabled>לא רלוונטי — ללא בוטים</option><option value="2" selected>רמה 2 — רגיל</option><option value="1">רמה 1 — מתחיל</option><option value="3">רמה 3 — מתקדם</option><option value="4">רמה 4 — מומחה</option><option value="random">אקראית לכל בוט</option></select>
     </label>
   </div>
-  <div class="small" id="mpBotModeHint">במצב נגד בוטים בלבד, מספר הבוטים ורמתם ייקבעו לפי הבחירה שלך.</div>
+  <div class="two">
+    <label class="mp-field">כמות חיים לכל בוט
+      <select id="mpBotHealth"><option value="50">50 חיים</option><option value="100" selected>100 חיים</option><option value="150">150 חיים</option><option value="200">200 חיים</option><option value="300">300 חיים</option><option value="500">500 חיים</option></select>
+    </label>
+    <label class="mp-field">הרובה שבו הבוטים ישתמשו
+      <select id="mpBotWeapon"><option value="random" selected>אקראי — רובה שונה לכל בוט</option><option value="0">רובה סער M4</option><option value="1">תת־מקלע MP5</option><option value="2">רובה צלפים SR-7</option><option value="3">רובה ציד K12</option></select>
+    </label>
+  </div>
+  <div class="small" id="mpBotModeHint">בחר מספר בוטים, רמת מיומנות, כמות חיים ורובה. באפשרות אקראי כל בוט יקבל רובה משלו.</div>
   <label class="mp-field">אויבי שלבים (רחפנים)
     <select id="mpEnemies"><option value="true">כולל רחפנים</option><option value="false">ללא רחפנים</option></select>
   </label>
@@ -972,7 +980,7 @@ function mpCreateAvatar(userId, name) {
   root.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow=true; o.receiveShadow=true; } });
   root.visible = false; scene.add(root);
   const avatar = {root,target:new THREE.Vector3(player.x,0,player.z),targetYaw:0,lastSeen:0,name,
-    leftLeg,rightLeg,leftArm,rightArm,rifle,hitMeshes,label,walkPhase:0,moving:false,aiming:false,hp:100,maxHp:100,
+    leftLeg,rightLeg,leftArm,rightArm,rifle,hitMeshes,label,walkPhase:0,moving:false,evasive:false,aiming:false,hp:100,maxHp:100,
     weaponIndex:0,reloading:false,alive:true,deathAt:0,uiKey:'',flashAt:0};
   mp.avatars.set(userId,avatar); return avatar;
 }
@@ -1037,6 +1045,7 @@ function mpHandlePlayerState(payload) {
   avatar.target.set(x, feet, z);
   avatar.targetYaw = yaw;
   avatar.moving = !!payload.moving;
+  avatar.evasive = !!payload.evasive;
   avatar.weaponIndex = Number.isInteger(payload.weapon_index) ? Math.max(0,Math.min(4,payload.weapon_index)) : avatar.weaponIndex;
   avatar.reloading = !!payload.reloading; avatar.aiming = !!payload.aiming;
   avatar.invisible = !!payload.invisible; avatar.revealed = !!payload.revealed;
@@ -1067,6 +1076,7 @@ async function mpBroadcastLocalState() {
     yaw: Math.round(player.yaw * 1000) / 1000,
     pitch: Math.round(player.pitch * 1000) / 1000,
     moving: Math.hypot(player.vx || 0, player.vz || 0) > .35,
+    evasive: ((!!keys.ShiftLeft || !!keys.ShiftRight) && Math.hypot(player.vx || 0, player.vz || 0) > 2.4) || player.feet > .12 || Math.abs(player.vy || 0) > .42,
     weapon_index: weaponIndex, reloading: !!reloading || (weaponIndex === 4 && rpgCooldown > 0), aiming: !!aiming,
     invisible: !!(perk.invisible>0), revealed: !!(perk.exposed>0),
     hp: mpCombatHealth, max_hp: mpCombatMaxHealth, alive: mpCombatHealth > 0,
@@ -1627,6 +1637,8 @@ function mpFillHostSettingsBase(){
  if($('mpGameMode'))$('mpGameMode').value=mode;
  if($('mpBotCount'))$('mpBotCount').value=mode==='bots_players'?'random':mode==='no_bots'?'0':String(set.bot_count==='random'?3:(set.bot_count??3));
  if($('mpBotSkill'))$('mpBotSkill').value=mode==='bots_players'?'random':mode==='no_bots'?'0':String(set.bot_skill==='random'?2:(set.bot_skill??2));
+ if($('mpBotHealth'))$('mpBotHealth').value=String([50,100,150,200,300,500].includes(Number(set.bot_health))?Number(set.bot_health):100);
+ if($('mpBotWeapon'))$('mpBotWeapon').value=set.bot_weapon==='random'?'random':String([0,1,2,3].includes(Number(set.bot_weapon))?Number(set.bot_weapon):'random');
  if($('mpSpecialGifts'))$('mpSpecialGifts').value=String(set.special_gifts_enabled!==false);
  mpUpdateBotModeHint();
 }
@@ -1647,6 +1659,8 @@ function mpApplyRoomSettings(settings){
   player_health:[100,200,500,700,1000].includes(Number(incoming.player_health))?Number(incoming.player_health):100,
   respawn_seconds:[2,4,6].includes(Number(incoming.respawn_seconds))?Number(incoming.respawn_seconds):4,
   game_mode:mode,bot_count:botCount,bot_skill:botSkill,
+  bot_health:[50,100,150,200,300,500].includes(Number(incoming.bot_health))?Number(incoming.bot_health):100,
+  bot_weapon:incoming.bot_weapon==='random'?'random':[0,1,2,3].includes(Number(incoming.bot_weapon))?Number(incoming.bot_weapon):'random',
   special_gifts_enabled:incoming.special_gifts_enabled!==false
  };
  mpCombatMaxHealth=mpEffectiveMaxHealth();
@@ -1688,6 +1702,8 @@ async function mpSaveRoomSettings(){
   game_mode:['bots_players','no_bots'].includes(mode)?mode:'bots_only',
   bot_count:mode==='bots_players'?'random':mode==='no_bots'?0:Number($('mpBotCount')?.value),
   bot_skill:mode==='bots_players'?'random':mode==='no_bots'?0:Number($('mpBotSkill')?.value),
+  bot_health:mode==='no_bots'?100:Number($('mpBotHealth')?.value),
+  bot_weapon:mode==='no_bots'?'random':(($('mpBotWeapon')?.value||'random')==='random'?'random':Number($('mpBotWeapon')?.value)),
   special_gifts_enabled:$('mpSpecialGifts')?.value==='true'
  };
  const botSettingsValid=settings.game_mode==='no_bots'
@@ -1700,6 +1716,8 @@ async function mpSaveRoomSettings(){
  if(![100,200,500,700,1000].includes(settings.player_health))invalidFields.push('כמות חיים');
  if(![2,4,6].includes(settings.respawn_seconds))invalidFields.push('זמן חזרה לקרב');
  if(!botSettingsValid)invalidFields.push('מצב / כמות / רמת בוטים');
+ if(![50,100,150,200,300,500].includes(settings.bot_health))invalidFields.push('כמות חיים לבוטים');
+ if(!(settings.bot_weapon==='random'||[0,1,2,3].includes(settings.bot_weapon)))invalidFields.push('בחירת רובה לבוטים');
  if(invalidFields.length){fail('ההגדרות הבאות אינן תקינות: '+invalidFields.join(', ')+'.');return;}
  const oldLabel=button?.textContent;
  if(button){button.disabled=true;button.textContent='שומר...';}
@@ -1721,7 +1739,7 @@ async function mpSaveRoomSettings(){
    persisted=result?.settings;
   }
   if(!persisted||typeof persisted!=='object')throw new Error('Supabase לא החזיר את ההגדרות שנשמרו. יש להריץ את קובץ ה-SQL המצורף.');
-  const required=['max_players','enemies_enabled','player_health','respawn_seconds','game_mode','bot_count','bot_skill','special_gifts_enabled'];
+  const required=['max_players','enemies_enabled','player_health','respawn_seconds','game_mode','bot_count','bot_skill','bot_health','bot_weapon','special_gifts_enabled'];
   const missing=required.filter(k=>persisted[k]===undefined);
   if(missing.length)throw new Error('השרת החזיר הגדרות חלקיות ('+missing.join(', ')+'). יש לעדכן את פונקציות Supabase באמצעות קובץ ה-SQL המצורף.');
   mpApplyRoomSettings(persisted);
@@ -1750,22 +1768,32 @@ async function mpSaveRoomSettings(){
 
 /* ===== AI combat bots: host-authoritative movement, awareness, accuracy and health ===== */
 const MP_BOT_SKILLS={
-  1:{name:'מתחיל',detect:10,move:1.25,accuracy:.42,movingFactor:.28,fireRate:1.55,damage:5},
-  2:{name:'רגיל',detect:16,move:1.55,accuracy:.56,movingFactor:.43,fireRate:1.25,damage:7},
-  3:{name:'מתקדם',detect:23,move:1.9,accuracy:.70,movingFactor:.60,fireRate:1.00,damage:9},
-  4:{name:'מומחה',detect:30,move:2.2,accuracy:.82,movingFactor:.73,fireRate:.82,damage:11}
+  // Skill intentionally changes only automatic awareness distance and accuracy against sprinting/jumping players.
+  1:{name:'מתחיל',detect:10,accuracy:.92,evasiveAccuracy:.24},
+  2:{name:'רגיל',detect:16,accuracy:.92,evasiveAccuracy:.40},
+  3:{name:'מתקדם',detect:23,accuracy:.92,evasiveAccuracy:.58},
+  4:{name:'מומחה',detect:30,accuracy:.92,evasiveAccuracy:.78}
+};
+const MP_BOT_WEAPONS={
+  0:{name:'רובה סער M4',damage:7,fireRate:.52,range:42,accuracy:1},
+  1:{name:'תת־מקלע MP5',damage:5,fireRate:.36,range:30,accuracy:.94},
+  2:{name:'רובה צלפים SR-7',damage:25,fireRate:1.35,range:80,accuracy:1},
+  3:{name:'רובה ציד K12',damage:15,fireRate:1.05,range:18,accuracy:.82}
 };
 function mpUpdateBotModeHint(){
  const mode=$('mpGameMode')?.value||mp.settings?.game_mode||'bots_only';
- const disabled=mode==='bots_players'||mode==='no_bots';
+ const countSkillDisabled=mode==='bots_players'||mode==='no_bots';
+ const noBotsDisabled=mode==='no_bots';
  const hint=$('mpBotModeHint');
- if($('mpBotCount'))$('mpBotCount').disabled=disabled;
- if($('mpBotSkill'))$('mpBotSkill').disabled=disabled;
+ if($('mpBotCount'))$('mpBotCount').disabled=countSkillDisabled;
+ if($('mpBotSkill'))$('mpBotSkill').disabled=countSkillDisabled;
+ if($('mpBotHealth'))$('mpBotHealth').disabled=noBotsDisabled;
+ if($('mpBotWeapon'))$('mpBotWeapon').disabled=noBotsDisabled;
  if(hint)hint.textContent=mode==='no_bots'
-  ?'במצב זה לא יופיעו בוטים. הגדרות מספר הבוטים ורמתם אינן פעילות.'
+  ?'במצב זה לא יופיעו בוטים, ולכן אפשרויות החיים והרובים אינן פעילות.'
   :mode==='bots_players'
-   ?'במצב משולב המשחק בוחר אוטומטית 1–6 בוטים ורמת מיומנות אקראית לכל בוט.'
-   :'במצב נגד בוטים בלבד בחר מספר מדויק של בוטים (1–6) ורמת מיומנות אחת (1–4) לכל הבוטים.';
+   ?'במצב משולב מספר הבוטים ורמתם אקראיים. אפשר לבחור את החיים ואת הרובה, או להגדיר רובה אקראי לכל בוט.'
+   :'בחר מספר ורמת מיומנות. המיומנות משנה את טווח הזיהוי האוטומטי ואת הדיוק נגד שחקן שרץ או קופץ; בעמידה הבוטים מדויקים מאוד. אפשר לבחור רובה אחד לכולם או רובה אקראי לכל בוט.';
 }
 function mpOnGameModeChange(){
  const mode=$('mpGameMode')?.value||'bots_only';
@@ -1791,14 +1819,18 @@ function mpResolveBotSettings(){
  const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??(mode==='no_bots'?0:3));
  const count=mode==='no_bots'?0:mode==='bots_players'?1+Math.floor(Math.random()*6):Math.max(1,Math.min(6,Number(rawCount)||3));
  const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??(mode==='no_bots'?0:2));
- return {mode,count,rawSkill};
+ const botHealth=[50,100,150,200,300,500].includes(Number(mp.settings?.bot_health))?Number(mp.settings.bot_health):100;
+ const botWeapon=mp.settings?.bot_weapon==='random'?'random':[0,1,2,3].includes(Number(mp.settings?.bot_weapon))?Number(mp.settings.bot_weapon):'random';
+ return {mode,count,rawSkill,botHealth,botWeapon};
 }
 function mpEnsureBotAuthority(){
  if(!mp.room||!mp.user||mp.room.host_id!==mp.user.id||!scene||!THREE)return;
  const mode=['bots_players','no_bots'].includes(mp.settings?.game_mode)?mp.settings.game_mode:'bots_only';
  const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??(mode==='no_bots'?0:3));
  const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??(mode==='no_bots'?0:2));
- const signature=[mode,rawCount,rawSkill].join('|');
+ const botHealth=[50,100,150,200,300,500].includes(Number(mp.settings?.bot_health))?Number(mp.settings.bot_health):100;
+ const botWeapon=mp.settings?.bot_weapon==='random'?'random':[0,1,2,3].includes(Number(mp.settings?.bot_weapon))?Number(mp.settings.bot_weapon):'random';
+ const signature=[mode,rawCount,rawSkill,botHealth,botWeapon].join('|');
  // Mixed-mode randomness is resolved once per configuration; no-bots is a stable empty roster.
  if(signature===mp.botConfigSignature&&(mode==='no_bots'?mp.bots.size===0:mp.bots.size>0))return;
  const cfg=mpResolveBotSettings();
@@ -1810,20 +1842,27 @@ function mpEnsureBotAuthority(){
   const spawn=mpBotRandomSpawn(),name=['איתן','נועם','דניאל','אורי','רועי','אדם'][i]||`בוט ${i+1}`;
   const avatar=mpCreateAvatar(id,name);if(!avatar)continue;
   avatar.root.position.set(spawn.x,0,spawn.z);avatar.target.set(spawn.x,0,spawn.z);avatar.root.rotation.set(0,Math.random()*Math.PI*2,0);
-  avatar.name=name;avatar.hp=100;avatar.maxHp=100;avatar.alive=true;avatar.lastSeen=performance.now();avatar.moving=false;
-  avatar.weaponIndex=[0,1,2,3][Math.floor(Math.random()*4)];avatar._builtWeaponIndex=0;
+  const botMaxHp=cfg.botHealth;
+  const selectedWeapon=cfg.botWeapon==='random'?Math.floor(Math.random()*4):cfg.botWeapon;
+  avatar.name=name;avatar.hp=botMaxHp;avatar.maxHp=botMaxHp;avatar.alive=true;avatar.lastSeen=performance.now();avatar.moving=false;avatar.evasive=false;
+  avatar.weaponIndex=selectedWeapon;avatar._builtWeaponIndex=0;
   if(avatar.weaponIndex!==0){avatar.rifle?.parent?.remove(avatar.rifle);avatar.rifle=mpBuildVoxelRifle(avatar.weaponIndex,avatar.root);avatar.rifle.position.set(.215,.565,-.035);avatar.rifle.rotation.set(.035,0,0);avatar._builtWeaponIndex=avatar.weaponIndex;}
-  const bot={id,name,skill,x:spawn.x,z:spawn.z,yaw:avatar.root.rotation.y,hp:100,maxHp:100,alive:true,respawnAt:0,goal:null,goalTimer:0,fireCooldown:.7+Math.random()*.9,alertUntil:0,targetId:null,avatar,patrolTimer:Math.random()*2,walkPhase:0};
+  const bot={id,name,skill,x:spawn.x,z:spawn.z,yaw:avatar.root.rotation.y,hp:botMaxHp,maxHp:botMaxHp,alive:true,respawnAt:0,goal:null,goalTimer:0,fireCooldown:.7+Math.random()*.9,alertUntil:0,targetId:null,aiming:false,weaponIndex:selectedWeapon,avatar,patrolTimer:Math.random()*2,walkPhase:0};
   mp.bots.set(id,bot);mp.players.set(id,{user_id:id,player_name:name,is_bot:true,skill});avatar.root.visible=true;
  }
  mpRenderPlayerList();mpBroadcastBotSnapshot(true);
 }
 function mpGetBotTargets(){
  const targets=[];
- if(mp.user&&mpCombatHealth>0&&mpCombatRespawnAt<=performance.now())targets.push({id:mp.user.id,x:player.x,z:player.z,y:player.feet+.72,moving:Math.hypot(player.vx||0,player.vz||0)>.4,local:true,avatar:null});
+ if(mp.user&&mpCombatHealth>0&&mpCombatRespawnAt<=performance.now()){
+  const speed=Math.hypot(player.vx||0,player.vz||0);
+  const running=(!!keys.ShiftLeft||!!keys.ShiftRight)&&speed>2.4;
+  const jumping=player.feet>.12||Math.abs(player.vy||0)>.42;
+  targets.push({id:mp.user.id,x:player.x,z:player.z,y:player.feet+.72,moving:speed>.4,evasive:running||jumping,local:true,avatar:null});
+ }
  for(const [uid,avatar] of mp.avatars){
   if(mpIsBotId(uid)||uid===mp.user?.id||!avatar.alive||performance.now()-avatar.lastSeen>1800)continue;
-  targets.push({id:uid,x:avatar.root.position.x,z:avatar.root.position.z,y:avatar.root.position.y+.72,moving:!!avatar.moving,local:false,avatar});
+  targets.push({id:uid,x:avatar.root.position.x,z:avatar.root.position.z,y:avatar.root.position.y+.72,moving:!!avatar.moving,evasive:!!avatar.evasive,local:false,avatar});
  }
  return targets;
 }
@@ -1839,7 +1878,7 @@ function mpBotMove(bot,tx,tz,dt,speed){
  if(!best)return false;bot.x=best.x;bot.z=best.z;bot.yaw=best.a;return true;
 }
 function mpBotSetAvatar(bot){
- const a=bot.avatar;if(!a)return;a.lastSeen=performance.now();a.target.set(bot.x,0,bot.z);a.targetYaw=bot.yaw;a.moving=!!bot.moving;a.aiming=!!bot.targetId;a.hp=bot.hp;a.maxHp=bot.maxHp;a.alive=bot.alive;a.weaponIndex=bot.weaponIndex;
+ const a=bot.avatar;if(!a)return;a.lastSeen=performance.now();a.target.set(bot.x,0,bot.z);a.targetYaw=bot.yaw;a.moving=!!bot.moving;a.aiming=!!bot.aiming;a.hp=bot.hp;a.maxHp=bot.maxHp;a.alive=bot.alive;a.weaponIndex=bot.weaponIndex;
  if(a.weaponIndex!==a._builtWeaponIndex){a.rifle?.parent?.remove(a.rifle);a.rifle=mpBuildVoxelRifle(a.weaponIndex,a.root);a.rifle.position.set(.215,.565,-.035);a.rifle.rotation.set(.035,0,0);a._builtWeaponIndex=a.weaponIndex;}
  mpUpdateAvatarLabel(a);a.root.visible=true;
 }
@@ -1857,32 +1896,41 @@ function mpUpdateBots(dt){
   if(!bot.alive){if(now>=bot.respawnAt){const p=mpBotRandomSpawn();bot.x=p.x;bot.z=p.z;bot.hp=bot.maxHp;bot.alive=true;bot.goal=null;bot.alertUntil=0;bot.targetId=null;bot.fireCooldown=1;bot.avatar.root.rotation.z=0;bot.avatar.root.visible=true;}
    else {mpBotSetAvatar(bot);continue;}}
   let target=null;
+  // A bot keeps pursuing a player outside its automatic detection radius only after that player has hit it.
   if(bot.alertUntil>now&&bot.targetId)target=targets.find(t=>t.id===bot.targetId)||null;
+  // Ordinary automatic detection is range-limited and is not turned into a permanent chase.
   if(!target){let nearest=Infinity;for(const candidate of targets){const d=Math.hypot(candidate.x-bot.x,candidate.z-bot.z),skill=MP_BOT_SKILLS[bot.skill];if(d<=skill.detect&&d<nearest&&mpBotLineOfSight(bot,candidate)){nearest=d;target=candidate;}}}
-  if(target){bot.targetId=target.id;bot.aiming=true;bot.alertUntil=Math.max(bot.alertUntil,now+700);}
-  else if(bot.alertUntil<=now){bot.targetId=null;}
+  if(target){bot.targetId=target.id;bot.aiming=true;}
+  else {bot.aiming=false;if(bot.alertUntil<=now)bot.targetId=null;}
   bot.moving=false;
   if(target){
-   const dx=target.x-bot.x,dz=target.z-bot.z,dist=Math.hypot(dx,dz);bot.yaw=Math.atan2(dx,dz);
-   const skill=MP_BOT_SKILLS[bot.skill];
-   if(dist>7.5)bot.moving=mpBotMove(bot,target.x,target.z,dt,skill.move);
-   else if(dist<4.2)bot.moving=mpBotMove(bot,bot.x-dx,bot.z-dz,dt,skill.move*.78);
-   const visible=dist<42&&mpBotLineOfSight(bot,target);
+   const dx=target.x-bot.x,dz=target.z-bot.z,dist=Math.hypot(dx,dz);
+   // Update body heading every frame, including the exact direction of each shot.
+   bot.yaw=Math.atan2(dx,dz);
+   const skill=MP_BOT_SKILLS[bot.skill],gun=MP_BOT_WEAPONS[bot.weaponIndex]||MP_BOT_WEAPONS[0];
+   if(dist>7.5)bot.moving=mpBotMove(bot,target.x,target.z,dt,1.65);
+   else if(dist<4.2)bot.moving=mpBotMove(bot,bot.x-dx,bot.z-dz,dt,1.28);
+   // Reassert target-facing after movement steering so the weapon and avatar face the player, not the travel vector.
+   bot.yaw=Math.atan2(target.x-bot.x,target.z-bot.z);
+   const visible=dist<gun.range&&mpBotLineOfSight(bot,target);
    bot.fireCooldown-=dt;
    if(visible&&bot.fireCooldown<=0){
-    const moving=!!target.moving,accuracy=skill.accuracy*(moving?skill.movingFactor:1)*THREE.MathUtils.clamp(1-dist/95,.58,1);
+    const evasive=!!target.evasive;
+    const distanceFactor=THREE.MathUtils.clamp(1-dist/110,.76,1);
+    const accuracy=skill.accuracy*(evasive?skill.evasiveAccuracy:1)*gun.accuracy*distanceFactor;
     const hit=Math.random()<accuracy;
     const origin=new THREE.Vector3(bot.x,.68,bot.z),end=new THREE.Vector3(target.x,target.y,target.z);
     if(!hit){end.x+=(Math.random()-.5)*(2.8+dist*.10);end.y+=(Math.random()-.5)*(1.5+dist*.045);end.z+=(Math.random()-.5)*(2.8+dist*.10);}
-    mpBroadcastBotShotVisual({bot_id:bot.id,origin:{x:origin.x,y:origin.y,z:origin.z},end:{x:end.x,y:end.y,z:end.z},target_id:target.id,hit,damage:skill.damage});
-    if(hit){const payload={target_id:target.id,damage:skill.damage,bot_id:bot.id,sent_at:Date.now()};if(target.local)mpApplyBotPlayerHitLocal(payload);else if(mp.channel)mp.channel.send({type:'broadcast',event:'bot_player_hit',payload}).catch(()=>{});}
-    bot.fireCooldown=skill.fireRate*(.82+Math.random()*.36);
+    const shotDamage=gun.damage;
+    mpBroadcastBotShotVisual({bot_id:bot.id,weapon_index:bot.weaponIndex,origin:{x:origin.x,y:origin.y,z:origin.z},end:{x:end.x,y:end.y,z:end.z},target_id:target.id,hit,damage:shotDamage});
+    if(hit){const payload={target_id:target.id,damage:shotDamage,bot_id:bot.id,sent_at:Date.now()};if(target.local)mpApplyBotPlayerHitLocal(payload);else if(mp.channel)mp.channel.send({type:'broadcast',event:'bot_player_hit',payload}).catch(()=>{});}
+    bot.fireCooldown=gun.fireRate*(.86+Math.random()*.28);
    }
   }else{
-   bot.aiming=false;bot.fireCooldown=Math.max(0,bot.fireCooldown-dt);
+   bot.fireCooldown=Math.max(0,bot.fireCooldown-dt);
    bot.patrolTimer-=dt;
    if(!bot.goal||bot.patrolTimer<=0||Math.hypot(bot.goal.x-bot.x,bot.goal.z-bot.z)<.65){const p=mpBotRandomSpawn();bot.goal={x:p.x,z:p.z};bot.patrolTimer=3+Math.random()*4;}
-   if(bot.goal)bot.moving=mpBotMove(bot,bot.goal.x,bot.goal.z,dt,MP_BOT_SKILLS[bot.skill].move*.58);
+   if(bot.goal)bot.moving=mpBotMove(bot,bot.goal.x,bot.goal.z,dt,1.65*.58);
   }
   mpBotSetAvatar(bot);
  }
@@ -1900,7 +1948,8 @@ function mpHandleBotPlayerHit(payload){mpApplyBotPlayerHitLocal(payload);}
 function mpShowBotShotVisual(payload){
  if(!payload?.origin||!payload?.end)return;
  const from=new THREE.Vector3(payload.origin.x,payload.origin.y,payload.origin.z),to=new THREE.Vector3(payload.end.x,payload.end.y,payload.end.z);
- addTracer(from,to,0xffb36a);
+ const tracerColors=[0xffb36a,0xffdf72,0xff69d9,0xff9858];
+ addTracer(from,to,tracerColors[Math.max(0,Math.min(3,Number(payload.weapon_index)||0))]);
 }
 function mpBroadcastBotShotVisual(payload){
  mpShowBotShotVisual(payload);
@@ -1916,7 +1965,7 @@ function mpBroadcastBotSnapshot(force=false){
 function mpApplyBotSnapshot(payload){
  if(!payload||!Array.isArray(payload.bots)||!mp.user)return;
  if(mp.room?.host_id&&payload.host_id!==mp.room.host_id)return;
- if(payload.settings){const keys=['max_players','enemies_enabled','player_health','respawn_seconds','game_mode','bot_count','bot_skill','special_gifts_enabled'];const changed=keys.some(k=>payload.settings[k]!==undefined&&payload.settings[k]!==mp.settings?.[k]);if(changed)mpApplyRoomSettings({...mp.settings,...payload.settings});}
+ if(payload.settings){const keys=['max_players','enemies_enabled','player_health','respawn_seconds','game_mode','bot_count','bot_skill','bot_health','bot_weapon','special_gifts_enabled'];const changed=keys.some(k=>payload.settings[k]!==undefined&&payload.settings[k]!==mp.settings?.[k]);if(changed)mpApplyRoomSettings({...mp.settings,...payload.settings});}
  if(payload.settings?.game_mode==='bots_only'&&mp.user.id!==mp.room?.host_id){
   mpSetStatus('החדר מוגדר למשחק נגד בוטים בלבד. החיבור ייסגר.','error');
   if(!mp._leavingBotsOnly){mp._leavingBotsOnly=true;setTimeout(()=>{mpLeaveRoom(true).finally(()=>{mp._leavingBotsOnly=false;mpSetStatus('לא ניתן להצטרף לחדר שמוגדר נגד בוטים בלבד.','error');});},350);}
@@ -1941,7 +1990,7 @@ function mpHandleBotHitRequest(payload){
  const bot=mp.bots.get(payload.bot_id);if(!bot||!bot.alive)return;
  const attacker=String(payload.attacker_id||'');if(!attacker||(!mp.players.has(attacker)&&attacker!==mp.user.id))return;
  const damage=Math.max(1,Math.min(120,Math.round(Number(payload.damage)||1)));
- bot.hp=Math.max(0,bot.hp-damage);bot.alertTargetId=attacker;bot.targetId=attacker;bot.alertUntil=performance.now()+600000;
+ bot.hp=Math.max(0,bot.hp-damage);bot.alertTargetId=attacker;bot.targetId=attacker;bot.alertUntil=performance.now()+600000;bot.aiming=true;
  bot.avatar.hp=bot.hp;mpUpdateAvatarLabel(bot.avatar);
  if(bot.hp<=0){bot.alive=false;bot.respawnAt=performance.now()+3500;bot.avatar.alive=false;bot.avatar.deathAt=performance.now();bot.avatar.target.set(bot.x,0,bot.z);feed('הבסת בוט: '+bot.name);}
  mpBroadcastBotSnapshot(true);
