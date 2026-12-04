@@ -132,6 +132,7 @@
   #mpDropHud{top:22%!important;max-width:88vw}
   #mpEffectsHud{top:auto!important;bottom:116px!important;left:7px!important;width:min(190px,47vw)!important;max-height:34vh;overflow:auto}
 }
+#mpTopScoreboard{display:none;position:fixed;z-index:22;top:82px;left:50%;transform:translateX(-50%);width:min(720px,94vw);max-height:112px;overflow:hidden;padding:7px 12px 9px;background:linear-gradient(115deg,rgba(3,12,20,.92),rgba(8,29,42,.88));border:1px solid rgba(119,220,245,.42);border-radius:10px;box-shadow:0 8px 28px #0008;backdrop-filter:blur(8px);pointer-events:none;color:#e9faff}#mpTopScoreboard.active{display:block}.mp-score-title{text-align:center;color:#82e8ff;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:5px}.mp-score-items{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}.mp-score-item{display:flex;align-items:center;gap:7px;padding:4px 9px;border-radius:6px;background:rgba(26,55,70,.78);border:1px solid rgba(128,202,225,.18);font-size:11px;white-space:nowrap}.mp-score-item b{color:#fff}.mp-score-item .mk{color:#8affb5}.mp-score-item .md{color:#ff9ba4}.mp-score-item.me{border-color:rgba(111,229,255,.65);background:rgba(20,91,111,.52)}@media(max-width:520px){#mpTopScoreboard{top:5px;max-height:94px;padding:5px 6px}.mp-score-items{gap:4px}.mp-score-item{font-size:9px;padding:3px 5px}}
 </style>
 </head>
 <body>
@@ -151,7 +152,7 @@
 <div class="tutcard"><h3>💾 שמירה</h3><p>ההתקדמות נשמרת אוטומטית <b>בכל פעם שעוברים שלב</b>. בכניסה הבאה תוכל לבחור: <b>המשך מהמשחק הקודם</b> או <b>משחק חדש</b>.</p></div></div>
 <div class="btns"><button id="tutDemoBtn" class="btn primary">▶ &nbsp; התחל הדגמה של כל הפיצ'רים</button><div class="two"><button id="tutSkipBtn" class="btn secondary">דלג — התחל משחק</button><button id="tutBack" class="btn secondary">חזרה לתפריט</button></div></div></div></div>
 <div id="pauseMenu" class="overlay"><div class="menu"><div class="eyebrow">המשימה מושהית</div><h1>השהיה<span>המשחק מושהה</span></h1><p class="desc">המשחק נעצר. אפשר לחזור בדיוק לאותה נקודה או להתחיל מחדש.</p><div class="btns"><button id="resumeBtn" class="btn primary">▶ &nbsp; המשך</button><div class="two"><button id="restartBtn" class="btn secondary">↻ התחל מחדש</button><button id="pauseSettingsBtn" class="btn secondary">⚙ הגדרות</button></div><button id="exitBtn" class="btn secondary">⌂ תפריט ראשי</button></div></div></div>
-<div id="settingsMenu" class="overlay"><div class="menu"><div class="eyebrow">הגדרות מערכת</div><h1>הגדרות<span>התאמה אישית</span></h1><div class="setting"><span>רגישות עכבר</span><input id="sens" type="range" min="0.0005" max="0.004" step="0.0001" value="0.0017"><b id="sensVal">1.7</b></div><div class="setting"><span>שדה ראייה (FOV)</span><input id="fov" type="range" min="65" max="100" step="1" value="78"><b id="fovVal">78°</b></div><div class="setting"><span>עוצמת צלילי משחק</span><input id="volume" type="range" min="0" max="1" step="0.05" value="0.35"><b id="volumeVal">35%</b></div><p class="small">שינויים ברגישות ובשדה הראייה חלים מיד. לביצועים טובים מומלץ להשתמש ב-Chrome או Edge מעודכנים.</p><div class="btns"><button id="settingsBack" class="btn primary">אישור וחזרה</button></div></div></div>
+<div id="settingsMenu" class="overlay"><div class="menu"><div class="eyebrow">הגדרות מערכת</div><h1>הגדרות<span>התאמה אישית</span></h1><div class="setting"><span>רגישות עכבר</span><input id="sens" type="range" min="0.0005" max="0.004" step="0.0001" value="0.0017"><b id="sensVal">1.7</b></div><div class="setting"><span>שדה ראייה (FOV)</span><input id="fov" type="range" min="65" max="100" step="1" value="78"><b id="fovVal">78°</b></div><div class="setting"><span>עוצמת צלילי משחק</span><input id="volume" type="range" min="0" max="1" step="0.05" value="0.35"><b id="volumeVal">35%</b></div><div class="setting"><span>התאמת ביצועים למחשב</span><select id="performanceMode" style="max-width:190px"><option value="auto" selected>זיהוי אוטומטי</option><option value="low">חסכוני — מחשב חלש</option><option value="balanced">מאוזן — מחשב בינוני</option><option value="high">איכותי — מחשב חזק</option></select><b id="performanceLabel">אוטומטי</b></div><p class="small" id="performanceInfo">המשחק יבדוק את יכולות המחשב ויתאים את הרינדור.</p><p class="small">שינויים ברגישות ובשדה הראייה חלים מיד. לביצועים טובים מומלץ להשתמש ב-Chrome או Edge מעודכנים.</p><div class="btns"><button id="settingsBack" class="btn primary">אישור וחזרה</button></div></div></div>
 <div id="controlsMenu" class="overlay"><div class="menu"><div class="eyebrow">מדריך שטח</div><h1>שליטה<span>מקשי שליטה</span></h1><div class="keygrid"><div class="key"><span>תנועה</span><b>W A S D</b></div><div class="key"><span>הסתכלות</span><b>עכבר</b></div><div class="key"><span>ירי / אישור</span><b>קליק שמאלי</b></div><div class="key"><span>כוונת</span><b>קליק ימני</b></div><div class="key"><span>ריצה</span><b>SHIFT</b></div><div class="key"><span>קפיצה</span><b>SPACE</b></div><div class="key"><span>התכופפות</span><b>CTRL</b></div><div class="key"><span>טעינה</span><b>R</b></div><div class="key"><span>החלפת נשק</span><b>1–5 / גלגלת</b></div><div class="key"><span>לוח תוצאות</span><b>TAB</b></div><div class="key"><span>השהיה</span><b>ESC</b></div><div class="key"><span>מפה מלאה</span><b>M</b></div><div class="key"><span>פצצת גל (שלב 3)</span><b>E</b></div></div><p class="small">העכבר ננעל בזמן המשחק. לחץ ESC כדי לשחרר אותו ולהשהות את המשחק. לחץ שוב על "המשך" כדי להמשיך. המחסנית נטענת אוטומטית כשהיא נגמרת, והתחמושת אינסופית.</p><button id="controlsBack" class="btn primary">חזרה</button></div></div>
 <div id="multiMenu" class="overlay"><div class="menu mp-menu"><div class="eyebrow">מצב רשת</div><h1>מרובה משתתפים<span>חדרים ושחקנים בזמן אמת</span></h1><p class="desc">צור חדר פרטי ושלח לחברים קוד מספרי בן ארבע ספרות, או הצטרף לחדר קיים. רשימת הנוכחים ותנועת השחקנים מתקבלות דרך חיבור אינטרנט אמיתי.</p><div class="mp-fields"><label class="mp-field">שם שיוצג לשחקנים<input id="mpName" maxlength="20" autocomplete="nickname" placeholder="לדוגמה: שחקן 1"></label><div class="two"><button id="mpCreate" class="btn primary">＋ צור חדר חדש</button><button id="mpJoin" class="btn secondary">הצטרף לחדר</button></div><label class="mp-field">קוד חדר<input id="mpCode" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" placeholder="הקלד קוד בן 4 ספרות"></label></div><div id="mpStatus" class="mp-status">ממתין להגדרת שרת Supabase</div><div id="mpRoomPanel" class="mp-room" style="display:none"><div class="mp-room-head"><div><small>קוד החדר שלך</small><strong id="mpRoomCode">0000</strong></div><button id="mpCopy" class="btn secondary mp-copy">העתק קוד</button></div><div id="mpHostSettings" class="mp-host-settings" style="display:none">
   <div class="mp-settings-title">הגדרות מנהל החדר</div>
@@ -171,7 +172,7 @@
   </div>
   <div class="two">
     <label class="mp-field">כמות חיים לכל בוט
-      <select id="mpBotHealth"><option value="50">50 חיים</option><option value="100" selected>100 חיים</option><option value="150">150 חיים</option><option value="200">200 חיים</option><option value="300">300 חיים</option><option value="500">500 חיים</option></select>
+      <select id="mpBotHealth"><option value="50">50 חיים</option><option value="100" selected>100 חיים</option><option value="150">150 חיים</option><option value="200">200 חיים</option><option value="300">300 חיים</option><option value="500">500 חיים</option><option value="700">700 חיים</option><option value="1000">1,000 חיים</option></select>
     </label>
     <label class="mp-field">הרובה שבו הבוטים ישתמשו
       <select id="mpBotWeapon"><option value="random" selected>אקראי — רובה שונה לכל בוט</option><option value="0">רובה סער M4</option><option value="1">תת־מקלע MP5</option><option value="2">רובה צלפים SR-7</option><option value="3">רובה ציד K12</option></select>
@@ -197,7 +198,7 @@
 </div>
 <div class="mp-members-title"><b>שחקנים בחדר</b><span id="mpCount">0 / 4</span></div><div id="mpPlayers" class="mp-player-list"></div><button id="mpLeave" class="btn danger">עזוב חדר</button></div><p class="small mp-note">החיבור דורש כתובת Project URL ומפתח Publishable של Supabase. הוראות ההגדרה וקוד ה-SQL נמצאים במדריך המצורף. אין להכניס כאן service_role או secret key. קוד החדר הוא מספרי בן ארבע ספרות.</p><button id="multiBack" class="btn primary">חזרה לתפריט</button></div></div>
 <div id="resultMenu" class="overlay"><div class="menu big"><div class="eyebrow">סיכום מבצע</div><h1 id="resultTitle">סיום<span>ניתוח ביצועים</span></h1><p class="desc" id="resultText"></p><div class="two"><div class="hudcard"><div class="hudlabel">רחפנים שהושמדו</div><div class="hudvalue cyan" id="resultKills">0</div></div><div class="hudcard"><div class="hudlabel">ניקוד סופי</div><div class="hudvalue orange" id="resultScore">0</div></div></div><h3 class="stats-heading">ניתוח לפי שלב</h3><div class="stat-grid"><div class="stat-row stat-head"><b>שלב</b><b>פסילות</b><b>זמן משחק</b></div><div class="stat-row"><span>שלב 1 • רחפנים לבנים</span><b id="resultStage1Deaths">0</b><span id="resultStage1Time">00:00</span></div><div class="stat-row"><span>שלב 2 • רחפנים אדומים</span><b id="resultStage2Deaths">0</b><span id="resultStage2Time">00:00</span></div><div class="stat-row"><span>שלב 3 • הטנק והחללית</span><b id="resultStage3Deaths">0</b><span id="resultStage3Time">00:00</span></div><div class="stat-row stat-total"><b>סה״כ</b><b id="resultTotalDeaths">0</b><b id="resultTotalTime">00:00</b></div></div><p class="small stats-note">הזמן מחושב לפי זמן המשחק הפעיל, ללא הפסקות בתפריט.</p><div class="btns" style="margin-top:18px"><button id="againBtn" class="btn primary">↻ שחק שוב</button><button id="resultHomeBtn" class="btn secondary">⌂ תפריט ראשי</button></div></div></div>
-<div id="hud"><div id="boundary"></div><div id="banner"></div><div id="dbars"></div><div class="topbar"><div style="display:flex;gap:8px"><div class="hudcard"><div class="hudlabel">ניקוד</div><div class="hudvalue cyan" id="score">00000</div></div><div class="hudcard"><div class="hudlabel">רחפנים</div><div class="hudvalue" id="kills">0 / 15</div></div></div><div class="hudcard" style="text-align:center"><div class="hudlabel">זמן</div><div class="hudvalue orange" id="timer">03:00</div></div><div class="hudcard hp"><div class="hudlabel hp-label">חיים <span id="extraLife" class="extra-life">+20</span></div><div class="hudvalue cyan" id="shield">100%</div><div class="hpbar"><i id="hpFill"></i></div></div></div><div class="mission"><small>מטרה</small><strong id="objective">שלב 1: הפל 15 רחפנים לבנים</strong><div class="progress"><i id="progressBar"></i></div></div><div class="rightstack"><div class="minimap"><canvas id="mapCanvas" width="220" height="220"></canvas></div><div class="compass" id="compass">צפון — 000°</div><div class="lg mini"><i style="color:#2f93a8">■</i> אזור הליכה &nbsp;<i style="color:#d0d7dc">■</i> מבנה / מכשול — בלתי עביר &nbsp;<i style="color:#fff">●</i> רחפן לבן &nbsp;<i style="color:#ff4d5e">●</i> רחפן אדום &nbsp;<i style="color:#ffd21a">●</i> רחפן שחור &nbsp;<i style="color:#ffb260">●</i> אתה</div></div><div class="crosshair" id="crosshair"><i></i></div><div id="scope"><div class="lens"></div><div class="rh"></div><div class="rv"></div><div class="rm"></div><div class="rm2"></div><div class="rr"></div><div class="rd"></div><div class="lbl" id="scopeLbl"></div></div><div class="ammo"><div class="weapon" id="weaponName">רובה סער M4</div><div class="count"><span id="ammoNow">30</span> <span>/</span> <span id="ammoReserve">∞ מחסניות</span></div><div class="reserve" id="ammoState">מוכן • אש אוטומטית</div><div id="rpgCharge"><div class="rpg-charge-top"><span>טעינת RPG</span><b id="rpgChargeText">מוכן לירי</b></div><div class="rpg-track"><i id="rpgChargeFill"></i></div></div></div><div id="bigmap"><canvas id="bigCanvas" width="320" height="800"></canvas><div class="lg"><i style="color:#2f93a8">■</i> אזור הליכה &nbsp;<i style="color:#d0d7dc">■</i> מבנה / מכשול — בלתי עביר &nbsp;<i style="color:#fff">●</i> רחפן לבן &nbsp;<i style="color:#ff4d5e">●</i> רחפן אדום &nbsp;<i style="color:#ffd21a">●</i> רחפן שחור &nbsp;<i style="color:#ffb260">●</i> אתה</div></div><div id="demoCap"><small id="demoStep"></small><h2 id="demoTitle"></h2><p id="demoText"></p><em>מקש N — דלג להדגמה הבאה • ESC — השהיה</em></div><div id="bossbar"><b id="bossName"></b><span><i id="bossFill"></i></span></div><div id="shipBombAlert">⚠ פצצת חללית נחתה — התרחק מיד! <b id="shipBombCount">2.0</b> שנ׳</div><div id="perks"></div><div id="bombhud"><div class="bombhud-top"><b id="bombLabel">פצצת גל</b><span id="bombTimer">מוכנה • E</span></div><div class="bombbar"><i id="bombFill"></i></div></div><div class="centerhint">WASD תנועה &nbsp;•&nbsp; SHIFT ריצה &nbsp;•&nbsp; קליק ימני כוונת &nbsp;•&nbsp; M מפה מלאה &nbsp;•&nbsp; E פצצת גל &nbsp;•&nbsp; TAB לוח תוצאות</div><div class="feed" id="feed"></div><div class="toast" id="toast"></div></div>
+<div id="mpTopScoreboard" aria-live="polite"><div class="mp-score-title">טבלת קרב</div><div class="mp-score-items" id="mpScoreItems"></div></div><div id="hud"><div id="boundary"></div><div id="banner"></div><div id="dbars"></div><div class="topbar"><div style="display:flex;gap:8px"><div class="hudcard"><div class="hudlabel">ניקוד</div><div class="hudvalue cyan" id="score">00000</div></div><div class="hudcard"><div class="hudlabel">רחפנים</div><div class="hudvalue" id="kills">0 / 15</div></div></div><div class="hudcard" style="text-align:center"><div class="hudlabel">זמן</div><div class="hudvalue orange" id="timer">03:00</div></div><div class="hudcard hp"><div class="hudlabel hp-label">חיים <span id="extraLife" class="extra-life">+20</span></div><div class="hudvalue cyan" id="shield">100%</div><div class="hpbar"><i id="hpFill"></i></div></div></div><div class="mission"><small>מטרה</small><strong id="objective">שלב 1: הפל 15 רחפנים לבנים</strong><div class="progress"><i id="progressBar"></i></div></div><div class="rightstack"><div class="minimap"><canvas id="mapCanvas" width="220" height="220"></canvas></div><div class="compass" id="compass">צפון — 000°</div><div class="lg mini"><i style="color:#2f93a8">■</i> אזור הליכה &nbsp;<i style="color:#d0d7dc">■</i> מבנה / מכשול — בלתי עביר &nbsp;<i style="color:#fff">●</i> רחפן לבן &nbsp;<i style="color:#ff4d5e">●</i> רחפן אדום &nbsp;<i style="color:#ffd21a">●</i> רחפן שחור &nbsp;<i style="color:#ffb260">●</i> אתה</div></div><div class="crosshair" id="crosshair"><i></i></div><div id="scope"><div class="lens"></div><div class="rh"></div><div class="rv"></div><div class="rm"></div><div class="rm2"></div><div class="rr"></div><div class="rd"></div><div class="lbl" id="scopeLbl"></div></div><div class="ammo"><div class="weapon" id="weaponName">רובה סער M4</div><div class="count"><span id="ammoNow">30</span> <span>/</span> <span id="ammoReserve">∞ מחסניות</span></div><div class="reserve" id="ammoState">מוכן • אש אוטומטית</div><div id="rpgCharge"><div class="rpg-charge-top"><span>טעינת RPG</span><b id="rpgChargeText">מוכן לירי</b></div><div class="rpg-track"><i id="rpgChargeFill"></i></div></div></div><div id="bigmap"><canvas id="bigCanvas" width="320" height="800"></canvas><div class="lg"><i style="color:#2f93a8">■</i> אזור הליכה &nbsp;<i style="color:#d0d7dc">■</i> מבנה / מכשול — בלתי עביר &nbsp;<i style="color:#fff">●</i> רחפן לבן &nbsp;<i style="color:#ff4d5e">●</i> רחפן אדום &nbsp;<i style="color:#ffd21a">●</i> רחפן שחור &nbsp;<i style="color:#ffb260">●</i> אתה</div></div><div id="demoCap"><small id="demoStep"></small><h2 id="demoTitle"></h2><p id="demoText"></p><em>מקש N — דלג להדגמה הבאה • ESC — השהיה</em></div><div id="bossbar"><b id="bossName"></b><span><i id="bossFill"></i></span></div><div id="shipBombAlert">⚠ פצצת חללית נחתה — התרחק מיד! <b id="shipBombCount">2.0</b> שנ׳</div><div id="perks"></div><div id="bombhud"><div class="bombhud-top"><b id="bombLabel">פצצת גל</b><span id="bombTimer">מוכנה • E</span></div><div class="bombbar"><i id="bombFill"></i></div></div><div class="centerhint">WASD תנועה &nbsp;•&nbsp; SHIFT ריצה &nbsp;•&nbsp; קליק ימני כוונת &nbsp;•&nbsp; M מפה מלאה &nbsp;•&nbsp; E פצצת גל &nbsp;•&nbsp; TAB לוח תוצאות</div><div class="feed" id="feed"></div><div class="toast" id="toast"></div></div>
 <div id="tabletOverlay" aria-hidden="true">
   <div class="tablet-device">
     <div class="tablet-top"><span class="tablet-camera"></span><b id="tabletMode">שידור מבצעי מאובטח</b><span class="tablet-status">● LIVE</span></div>
@@ -258,6 +259,7 @@ function setLoad(t){$('loadText').innerHTML=t;}
 let THREE,GLTFLoader,renderer,scene,camera,clock,worldRoot,worldMeshes=[],colliders=[],worldReady=false,worldRaycaster=null;
 let player={x:0,z:5.2,feet:0,vy:0,yaw:0,pitch:0,vx:0,vz:0,kbx:0,kbz:0,onGround:true,crouch:0,headBob:0};
 let limits={minX:-7.72,maxX:7.72,minZ:-40.7,maxZ:7.72};
+let performanceMode='auto',performanceTier='balanced',performanceFps=45,lastRenderAt=0;
 let sensitivity=.0017,volume=.35,baseFov=78,gameActive=false,aiming=false,score=0,kills=0,shots=0,hits=0,timeLeft=180,shield=100,scoreboard=false,hitFlash=0,boundaryToast=0,lastFire=0,reloading=false,reloadEnd=0,flashTimer=0;
 const keys={};const playerRadius=.15,playerHeight=.85,playerEyeHeight=.78,playerCrouchDrop=.22,DRONE_SCALE=.36,WS=2;
 const weaponDefs=[
@@ -558,14 +560,33 @@ function updateHUD(dt){if(boundaryToast>0){boundaryToast-=dt;if(boundaryToast<=0
 function updateDroneBars(){const box=$('dbars');if(mp.room&&mp.settings.enemies_enabled===false){if(box)box.querySelectorAll('.dbar').forEach(el=>{el.style.display='none'});return}for(const d of drones){const u=d.userData;if(!u.bar){const el=document.createElement('div');el.className='dbar';el.innerHTML='<b></b><span><i></i></span>';box.appendChild(el);u.bar=el}const el=u.bar;let show=false;if(u.active&&gameActive){const dist=camera.position.distanceTo(d.position);if(dist<36){const v=d.position.clone();v.y+=.32;v.project(camera);if(v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05){const dir=d.position.clone().sub(camera.position).normalize(),bd=traceWorld(camera.position,dir,dist);if(bd===null||bd>dist-.3){show=true;el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight)+'px';el.className='dbar'+(u.kind==='white'?'':' red');el.firstChild.textContent=kindName(u);el.lastChild.firstChild.style.width=Math.max(0,u.hp/u.maxHp*100)+'%'}}}}el.style.display=show?'block':'none'}}
 function tick(){requestAnimationFrame(tick);if(!renderer||!worldReady)return;const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;updateMultiplayer(dt);if(gameActive){if(!dead && !(mp.room && mpCombatRespawnAt>performance.now()))movement(dt);if(!mp.room || mp.settings.enemies_enabled){updateDrones(dt,t);updateS3(dt,t)}else mpHidePveActors();if(stage!==3)frozen=false;updatePerks(dt);updateRpgCooldown(dt);updateDemo(dt);updateIncoming(dt);updateProjectiles(dt);{const a0=ammo[weaponIndex];if(!reloading&&a0.mag<=0&&weaponIndex!==4&&!dead)reload()}updatePickups(dt);updateWeapon(dt,t);updateRain(dt);if(!demo&&!(S3&&(S3.phase==='intro'||S3.phase==='crashVideo'))){missionStats.totalSeconds+=dt;const stageStat=missionStats.stages[stage];if(stageStat)stageStat.seconds+=dt}timeLeft+=dt;if(reloading&&performance.now()>=reloadEnd)finishReload();if(weaponDefs[weaponIndex].auto&&keys.Mouse0)shoot();if(scoreboard){$('sbKills').textContent=totalKills;$('sbAccuracy').textContent=Math.min(100,shots?Math.round(hits/shots*100):0)+'%';$('sbShots').textContent=shots}$('timer').textContent=`${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(Math.max(0,Math.floor(timeLeft%60))).padStart(2,'0')}`;updateHUD(dt)}else{if(!mp.room || mp.settings.enemies_enabled)updateDrones(dt*.18,t);else mpHidePveActors();updateRain(dt*.6);if(weaponRig)updateWeapon(dt,t)}for(let i=tracers.length-1;i>=0;i--){const tr=tracers[i];tr.life-=dt;if(tr.isMesh){tr.line.material.opacity=Math.max(0,tr.life/tr.max);tr.line.scale.multiplyScalar(1+dt*3)}else{tr.line.material.opacity=Math.max(0,tr.life/tr.max)}if(tr.life<=0){scene.remove(tr.line);tr.line.geometry.dispose();tr.line.material.dispose();tracers.splice(i,1)}}for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];if(p.burst){p.life-=dt;const q=1-p.life/p.max;p.burst.scale.setScalar(1+q*2.5);p.burst.children.forEach(o=>{o.material.opacity=Math.max(0,p.life/p.max)});if(p.life<=0){scene.remove(p.burst);p.burst.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});sparks.splice(i,1)}}else{const a=p.geometry.attributes.position.array,base=p.userData.base;for(let j=0;j<a.length;j+=3){a[j+1]=base[j+1]+Math.sin(t*1.5+j)*.13;a[j]+=Math.sin(t*.8+j)*.001}p.geometry.attributes.position.needsUpdate=true}}
  for(let i=0;i<fireSprites.length;i++)fireSprites[i].intensity=1.8+Math.sin(t*8+i*2)*.4;
- if(shake>0){camera.position.x+=(Math.random()-.5)*shake*.15;camera.position.y+=(Math.random()-.5)*shake*.15;shake=Math.max(0,shake-dt*1.6)}renderer.render(scene,camera);}
-function resize(){if(!renderer||!camera)return;const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));camera.aspect=w/h;camera.fov=aiming?zoomFov(baseFov,weaponDefs[weaponIndex].scope.zoom):baseFov;camera.updateProjectionMatrix()}
+ if(shake>0){camera.position.x+=(Math.random()-.5)*shake*.15;camera.position.y+=(Math.random()-.5)*shake*.15;shake=Math.max(0,shake-dt*1.6)}const nowRender=performance.now();if(nowRender-lastRenderAt>=1000/performanceFps){lastRenderAt=nowRender;renderer.render(scene,camera);}}
+function resize(){if(!renderer||!camera)return;const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,performanceTier==='low'?.72:performanceTier==='balanced'?.95:1.35));camera.aspect=w/h;camera.fov=aiming?zoomFov(baseFov,weaponDefs[weaponIndex].scope.zoom):baseFov;camera.updateProjectionMatrix()}
 async function bootstrap(){try{setLoad('טוען את מנוע התלת־ממד...');THREE=await import(THREE_URL);const loaderModule=await import(LOADER_URL);GLTFLoader=loaderModule.GLTFLoader;initRenderer();setLoad('פורס את קובץ העולם הדחוס...<br>פעולה זו עשויה לקחת כמה שניות');if(!('DecompressionStream'in window))throw new Error('הדפדפן אינו תומך בפריסת GZIP. יש להשתמש ב-Chrome או Edge מעודכנים.');const cityResponse=await fetch(CITY_MODEL_URL);if(!cityResponse.ok)throw new Error('לא ניתן להוריד את קובץ העיר (HTTP '+cityResponse.status+'). ודא ש-city-model.pack נמצא לצד קובץ המשחק.');const cityPayload=await cityResponse.arrayBuffer();pkCtx=pkOpen(new Uint8Array(cityPayload));const arrayBuffer=await pkBuild(pkCtx,'main');setLoad('טוען חומה וחללית...');try{await loadExtras()}catch(e){console.warn(e)}setLoad('טוען את העיר, הטקסטורות והמבנים...');const loader=new GLTFLoader();loader.parse(arrayBuffer,'',gltf=>{try{worldReadySetup(gltf);clock=new THREE.Clock();buildPlayerView();setHud();tick()}catch(e){console.error(e);fatal('שגיאה באתחול המשחק: '+(e?.message||e))}},err=>{console.error(err);fatal('שגיאה בטעינת מודל העיר: '+(err?.message||err))});}catch(e){console.error(e);fatal('לא ניתן לטעון את מנוע המשחק או את העולם. '+(e?.message||e)+'<br>בדוק חיבור לאינטרנט ופתח ב-Chrome או Edge.')}}
-function initRenderer(){worldRaycaster=new THREE.Raycaster();renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true,powerPreference:'high-performance',alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=false;scene=new THREE.Scene();scene.background=new THREE.Color(0x091723);scene.fog=new THREE.FogExp2(0x0c1b27,.011);camera=new THREE.PerspectiveCamera(baseFov,innerWidth/innerHeight,.03,180);camera.position.set(player.x,playerEyeHeight,player.z);scene.add(camera);scene.add(new THREE.HemisphereLight(0xa3cde3,0x18212a,1.55));const amb=new THREE.AmbientLight(0x8ba4b5,.52);scene.add(amb);const moon=new THREE.DirectionalLight(0x9ac9e9,2.15);moon.position.set(-9,18,9);scene.add(moon);for(const p of [{x:-6,y:5,z:-13,c:0x9edfff,i:1.8},{x:6,y:5,z:-24,c:0xff9249,i:1.4},{x:-5,y:4,z:-34,c:0xff8a42,i:1.2}]){const l=new THREE.PointLight(p.c,p.i,18*WS,1.7);l.position.set(p.x*WS,p.y,p.z*WS);scene.add(l)}window.addEventListener('resize',resize);resize();}
+function detectPerformanceTier(){
+ const cores=Number(navigator.hardwareConcurrency)||2,ram=Number(navigator.deviceMemory)||4;
+ let gpu='';try{const gl=renderer?.getContext(),ext=gl?.getExtension('WEBGL_debug_renderer_info');gpu=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||''):'';}catch(e){}
+ const lowGpu=/Intel\s*\(R\)?\s*HD\s*Graphics\s*(4|5|6)\d{2}|Intel\s*HD\s*Graphics\s*5[0-9]{2}|Mali-4|Adreno\s*3[0-9]{2}/i.test(gpu);
+ if(lowGpu||ram<=4||cores<=2)return 'low';
+ if(ram>=12&&cores>=8&&!/Intel.*(UHD|Iris)/i.test(gpu))return 'high';
+ return 'balanced';
+}
+function applyPerformanceProfile(mode=performanceMode){
+ performanceMode=['auto','low','balanced','high'].includes(mode)?mode:'auto';
+ performanceTier=performanceMode==='auto'?detectPerformanceTier():performanceMode;
+ performanceFps=performanceTier==='low'?30:performanceTier==='balanced'?45:60;
+ if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,performanceTier==='low'?.72:performanceTier==='balanced'?.95:1.35));if(camera)resize();}
+ const labels={low:'חסכוני',balanced:'מאוזן',high:'איכותי'};
+ if($('performanceMode'))$('performanceMode').value=performanceMode;
+ if($('performanceLabel'))$('performanceLabel').textContent=performanceMode==='auto'?'זוהה: '+labels[performanceTier]:labels[performanceTier];
+ if($('performanceInfo'))$('performanceInfo').textContent=`זוהתה רמת מחשב: ${labels[performanceTier]}. יעד תצוגה: ${performanceFps} FPS; רזולוציית רינדור מותאמת אוטומטית.`;
+ try{localStorage.setItem('uoc_performance_mode',performanceMode)}catch(e){}
+}
+function initRenderer(){worldRaycaster=new THREE.Raycaster();renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true,powerPreference:'high-performance',alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;applyPerformanceProfile(localStorage.getItem('uoc_performance_mode')||'auto');renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=false;scene=new THREE.Scene();scene.background=new THREE.Color(0x091723);scene.fog=new THREE.FogExp2(0x0c1b27,.011);camera=new THREE.PerspectiveCamera(baseFov,innerWidth/innerHeight,.03,180);camera.position.set(player.x,playerEyeHeight,player.z);scene.add(camera);scene.add(new THREE.HemisphereLight(0xa3cde3,0x18212a,1.55));const amb=new THREE.AmbientLight(0x8ba4b5,.52);scene.add(amb);const moon=new THREE.DirectionalLight(0x9ac9e9,2.15);moon.position.set(-9,18,9);scene.add(moon);for(const p of [{x:-6,y:5,z:-13,c:0x9edfff,i:1.8},{x:6,y:5,z:-24,c:0xff9249,i:1.4},{x:-5,y:4,z:-34,c:0xff8a42,i:1.2}]){const l=new THREE.PointLight(p.c,p.i,18*WS,1.7);l.position.set(p.x*WS,p.y,p.z*WS);scene.add(l)}window.addEventListener('resize',resize);resize();}
 function buildPlayerView(){equip(0);camera.rotation.order='YXZ';camera.position.set(player.x,playerEyeHeight,player.z);}
 window.addEventListener('unhandledrejection',e=>{console.error(e.reason);if(!worldReady)fatal('שגיאה בטעינה: '+(e.reason?.message||e.reason))});
 function fatal(msg){window.__fatal=1;$('loading').style.display='flex';$('loading').innerHTML='<div class="loadbox"><div class="brand">טעינת העולם נכשלה</div><p style="color:#ffc0c5;line-height:1.7">'+msg+'</p><button class="btn primary" onclick="location.reload()">נסה שוב</button></div>'}
-$('startBtn').onclick=()=>{clearSave();begin(false)};$('continueBtn').onclick=()=>begin(true);$('tutBtn').onclick=()=>{pendingFS=false;showOverlay('tutMenu')};$('tutDemoBtn').onclick=()=>startMission(pendingFS,true);$('tutSkipBtn').onclick=()=>{tutDone();startMission(pendingFS)};$('tutBack').onclick=()=>showOverlay('mainMenu');$('resumeBtn').onclick=()=>{gameActive=true;$('hud').classList.add('active');showOverlay(null);if(S3&&(S3.phase==='intro'||S3.phase==='crashVideo')&&$('tabletOverlay').classList.contains('show'))$('introVideo').play().catch(()=>{});renderer.domElement.requestPointerLock()};$('restartBtn').onclick=startMission;$('againBtn').onclick=startMission;$('resultHomeBtn').onclick=()=>showOverlay('mainMenu');$('exitBtn').onclick=()=>{gameActive=false;showOverlay('mainMenu')};$('settingsBtn').onclick=()=>{settingsReturn='mainMenu';showOverlay('settingsMenu')};$('pauseSettingsBtn').onclick=()=>{settingsReturn='pauseMenu';showOverlay('settingsMenu')};$('settingsBack').onclick=()=>showOverlay(settingsReturn);$('controlsBtn').onclick=()=>showOverlay('controlsMenu');$('controlsBack').onclick=()=>showOverlay('mainMenu');$('multiBtn').onclick=()=>showOverlay('multiMenu');$('multiBack').onclick=()=>showOverlay('mainMenu');$('sens').oninput=e=>{sensitivity=Number(e.target.value);$('sensVal').textContent=(sensitivity*1000).toFixed(1)};$('fov').oninput=e=>{baseFov=Number(e.target.value);$('fovVal').textContent=baseFov+'°';if(camera)resize()};$('volume').oninput=e=>{volume=Number(e.target.value);$('volumeVal').textContent=Math.round(volume*100)+'%';const v=$('introVideo');if(v)v.volume=volume};
+$('startBtn').onclick=()=>{clearSave();begin(false)};$('continueBtn').onclick=()=>begin(true);$('tutBtn').onclick=()=>{pendingFS=false;showOverlay('tutMenu')};$('tutDemoBtn').onclick=()=>startMission(pendingFS,true);$('tutSkipBtn').onclick=()=>{tutDone();startMission(pendingFS)};$('tutBack').onclick=()=>showOverlay('mainMenu');$('resumeBtn').onclick=()=>{gameActive=true;$('hud').classList.add('active');showOverlay(null);if(S3&&(S3.phase==='intro'||S3.phase==='crashVideo')&&$('tabletOverlay').classList.contains('show'))$('introVideo').play().catch(()=>{});renderer.domElement.requestPointerLock()};$('restartBtn').onclick=startMission;$('againBtn').onclick=startMission;$('resultHomeBtn').onclick=()=>showOverlay('mainMenu');$('exitBtn').onclick=()=>{gameActive=false;showOverlay('mainMenu')};$('settingsBtn').onclick=()=>{settingsReturn='mainMenu';showOverlay('settingsMenu')};$('pauseSettingsBtn').onclick=()=>{settingsReturn='pauseMenu';showOverlay('settingsMenu')};$('settingsBack').onclick=()=>showOverlay(settingsReturn);$('controlsBtn').onclick=()=>showOverlay('controlsMenu');$('controlsBack').onclick=()=>showOverlay('mainMenu');$('multiBtn').onclick=()=>showOverlay('multiMenu');$('multiBack').onclick=()=>showOverlay('mainMenu');$('sens').oninput=e=>{sensitivity=Number(e.target.value);$('sensVal').textContent=(sensitivity*1000).toFixed(1)};$('fov').oninput=e=>{baseFov=Number(e.target.value);$('fovVal').textContent=baseFov+'°';if(camera)resize()};$('volume').oninput=e=>{volume=Number(e.target.value);$('volumeVal').textContent=Math.round(volume*100)+'%';const v=$('introVideo');if(v)v.volume=volume};$('performanceMode').onchange=e=>applyPerformanceProfile(e.target.value);applyPerformanceProfile(localStorage.getItem('uoc_performance_mode')||'auto');
 $('scoreboard').style.pointerEvents='none';document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===renderer?.domElement){if(!gameActive&&$('pauseMenu').classList.contains('show'))gameActive=true;showOverlay(null);$('hud').classList.add('active')}else if(gameActive){pauseGame()}});
 document.addEventListener('mousemove',e=>{if(!gameActive||document.pointerLockElement!==renderer?.domElement)return;const sv=sensitivity*(camera?Math.tan(camera.fov*Math.PI/360)/Math.tan(baseFov*Math.PI/360):1);player.yaw-=e.movementX*sv;player.pitch-=e.movementY*sv;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.42,1.42)});
 document.addEventListener('mousedown',e=>{if(!gameActive)return;if(e.button===0){keys.Mouse0=true;if(!weaponDefs[weaponIndex].auto)shoot()}if(e.button===2){setAim(true)}});document.addEventListener('mouseup',e=>{if(e.button===0)keys.Mouse0=false;if(e.button===2){setAim(false)}});document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('wheel',e=>{if(!gameActive)return;equip(weaponIndex+(e.deltaY>0?1:-1))},{passive:true});
@@ -764,7 +785,7 @@ const mp = {
   lastSend: 0, sequence: 0, heartbeatTimer: null,
   settings: { max_players: 4, enemies_enabled: true, player_health: 100, respawn_seconds: 4, game_mode: 'bots_only', bot_count: 3, bot_skill: 2, special_gifts_enabled: true },
   bots: new Map(), botConfigSignature: '', botLastSync: 0, botSnapshotBusy: false,
-  players: new Map(), avatars: new Map(),
+  players: new Map(), avatars: new Map(), scoreStats: new Map(), scoreEventIds: new Set(),
   sdkPromise: null, lastStatus: '', dropTimer: null
 };
 function mpSetStatus(message, kind = '') {
@@ -841,7 +862,7 @@ function mpRenderUI() {
   const hostSettings = $('mpHostSettings');
   if (hostSettings) hostSettings.style.display = isHost ? 'grid' : 'none';
   if (isHost) mpFillHostSettings();
-  mpRenderPlayerList();
+  mpRenderPlayerList();mpRenderTopScoreboard();
 }
 function mpRenderPlayerList() {
   const host = $('mpPlayers');
@@ -1028,7 +1049,7 @@ function mpReconcilePresence() {
     }
   }
   for (const uid of Array.from(mp.avatars.keys())) if (!next.has(uid)) mpRemoveAvatar(uid);
-  mpRenderPlayerList();
+  mpRenderPlayerList();mpRenderTopScoreboard();
 }
 function mpHandlePlayerState(payload) {
   if (!payload || typeof payload !== 'object' || !mp.user) return;
@@ -1039,7 +1060,7 @@ function mpHandlePlayerState(payload) {
   if (x < limits.minX - 2 || x > limits.maxX + 2 || z < limits.minZ - 2 || z > limits.maxZ + 2) return;
   if (feet < -1 || feet > 8) return;
   let p = mp.players.get(uid);
-  if (!p) { p = { user_id: uid, player_name: String(payload.player_name || 'שחקן').slice(0, 20) }; mp.players.set(uid, p); mpRenderPlayerList(); }
+  if (!p) { p = { user_id: uid, player_name: String(payload.player_name || 'שחקן').slice(0, 20) }; mp.players.set(uid, p); mpRenderPlayerList();mpRenderTopScoreboard(); }
   const avatar = mpCreateAvatar(uid, p.player_name);
   if (!avatar) return;
   avatar.target.set(x, feet, z);
@@ -1180,6 +1201,30 @@ function mpTryAreaDamage(center, damage, radius) {
     }
   }
 }
+function mpScoreName(uid){if(uid===mp.user?.id)return mpReadName();const bot=mp.bots.get(uid);if(bot)return bot.name;const playerInfo=mp.players.get(uid);return playerInfo?.player_name||mp.avatars.get(uid)?.name||'שחקן';}
+function mpApplyScoreEvent(payload){
+ if(!payload||!payload.event_id||mp.scoreEventIds.has(payload.event_id))return;
+ mp.scoreEventIds.add(payload.event_id);if(mp.scoreEventIds.size>500){mp.scoreEventIds=new Set(Array.from(mp.scoreEventIds).slice(-250));}
+ const killer=String(payload.killer_id||''),victim=String(payload.victim_id||'');
+ if(killer){const row=mp.scoreStats.get(killer)||{kills:0,deaths:0,name:mpScoreName(killer)};row.kills++;row.name=mpScoreName(killer);mp.scoreStats.set(killer,row);}
+ if(victim){const row=mp.scoreStats.get(victim)||{kills:0,deaths:0,name:mpScoreName(victim)};row.deaths++;row.name=mpScoreName(victim);mp.scoreStats.set(victim,row);}
+ mpRenderTopScoreboard();
+}
+function mpEmitScoreEvent(killerId,victimId){
+ if(!mp.channel||!mp.connected||!mp.user)return;
+ const payload={event_id:`${mp.user.id}:${Date.now()}:${Math.random().toString(36).slice(2,8)}`,killer_id:killerId||'',victim_id:victimId||'',sent_at:Date.now()};
+ mpApplyScoreEvent(payload);mp.channel.send({type:'broadcast',event:'combat_score',payload}).catch(e=>console.warn('Score event failed',e));
+}
+function mpRenderTopScoreboard(){
+ const box=$('mpTopScoreboard'),items=$('mpScoreItems');if(!box||!items)return;
+ if(!mp.room){box.classList.remove('active');return;}box.classList.add('active');
+ const roster=[];if(mp.user)roster.push({id:mp.user.id,name:mpReadName()});
+ for(const [id,p] of mp.players)if(id!==mp.user?.id)roster.push({id,name:p.player_name||mpScoreName(id)});
+ for(const [id,b] of mp.bots)if(!roster.some(r=>r.id===id))roster.push({id,name:b.name});
+ const rows=roster.map(r=>({ ...r,...(mp.scoreStats.get(r.id)||{kills:0,deaths:0})})).sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths||a.name.localeCompare(b.name)).slice(0,8);
+ items.innerHTML=rows.map(r=>`<div class="mp-score-item ${r.id===mp.user?.id?'me':''}"><b>${String(r.name).replace(/[<>]/g,'')}</b><span class="mk">☠ ${r.kills||0}</span><span class="md">✕ ${r.deaths||0}</span></div>`).join('');
+}
+function mpReportLocalDeath(killerId){if(!mp.room||!mp.user)return;mpEmitScoreEvent(killerId,mp.user.id);}
 function mpHandlePlayerHit(payload) {
   if (!payload || !mp.user || payload.target_id !== mp.user.id) return;
   const damage = Number(payload.damage);
@@ -1190,7 +1235,7 @@ function mpHandlePlayerHit(payload) {
   $('hud')?.classList.add('damage');
   setTimeout(()=>$('hud')?.classList.remove('damage'),180);
   feed('נפגעת מירי של שחקן אחר: -' + damage);
-  if (mpCombatHealth <= 0) { mpSetCombatHealth(0); toast('נפסלת בקרב — חזרה לאחר ' + mp.settings.respawn_seconds + ' שניות'); }
+  if (mpCombatHealth <= 0) { mpSetCombatHealth(0); mpReportLocalDeath(String(payload.attacker_id||'')); toast('נפסלת בקרב — חזרה לאחר ' + mp.settings.respawn_seconds + ' שניות'); }
 }
 function mpHandlePlayerFire(payload) {
   if (!payload || !mp.user || payload.user_id === mp.user.id) return;
@@ -1237,7 +1282,7 @@ function mpApplyRoomSettingsBase(settings) {
   const healthRatio = Math.max(0, Math.min(1, mpCombatHealth / oldMaxHealth));
   mpCombatMaxHealth = mp.settings.player_health;
   if (mp.room) mpSetCombatHealth(Math.round(healthRatio * mpCombatMaxHealth));
-  mpRenderPlayerList(); mpRenderUI();
+  mpRenderPlayerList(); mpRenderUI();mpRenderTopScoreboard();
   if (!mp.settings.enemies_enabled) mpHidePveActors();
   else {
     for (const d of drones) if (d.userData?.active) d.visible = true;
@@ -1375,6 +1420,7 @@ async function mpActivateRoom(room) {
     .on('presence', { event: 'leave' }, mpReconcilePresence)
     .on('broadcast', { event: 'player_state' }, ({ payload }) => mpHandlePlayerState(payload))
     .on('broadcast', { event: 'player_hit' }, ({ payload }) => mpHandlePlayerHit(payload))
+    .on('broadcast', { event: 'combat_score' }, ({ payload }) => mpApplyScoreEvent(payload))
     .on('broadcast', { event: 'player_fire' }, ({ payload }) => mpHandlePlayerFire(payload))
     .on('broadcast', { event: 'bot_state' }, ({ payload }) => mpApplyBotSnapshot(payload))
     .on('broadcast', { event: 'bot_hit' }, ({ payload }) => mpHandleBotHitRequest(payload))
@@ -1469,7 +1515,7 @@ async function mpLeaveRoom(silent = false) {
     try { await mp.channel.unsubscribe(); } catch (_) {}
   }
   mp.channel = null; mp.room = null; mp.players.clear();
-  $('hud')?.classList.remove('mp-no-enemies'); $('bigmap')?.classList.remove('mp-no-enemies'); $('scoreboard')?.classList.remove('mp-no-enemies');
+  $('hud')?.classList.remove('mp-no-enemies'); $('bigmap')?.classList.remove('mp-no-enemies'); $('scoreboard')?.classList.remove('mp-no-enemies');$('mpTopScoreboard')?.classList.remove('active');mp.scoreStats.clear();mp.scoreEventIds.clear();
   mp.settings = { max_players:4, enemies_enabled:true, player_health:100, respawn_seconds:4, game_mode:'bots_only', bot_count:3, bot_skill:2, special_gifts_enabled:true };
   mpClearBots(); mp.botConfigSignature='';
   mpCombatRespawnAt = 0; mpCombatMaxHealth = 100;
@@ -1637,7 +1683,7 @@ function mpFillHostSettingsBase(){
  if($('mpGameMode'))$('mpGameMode').value=mode;
  if($('mpBotCount'))$('mpBotCount').value=mode==='bots_players'?'random':mode==='no_bots'?'0':String(set.bot_count==='random'?3:(set.bot_count??3));
  if($('mpBotSkill'))$('mpBotSkill').value=mode==='bots_players'?'random':mode==='no_bots'?'0':String(set.bot_skill==='random'?2:(set.bot_skill??2));
- if($('mpBotHealth'))$('mpBotHealth').value=String([50,100,150,200,300,500].includes(Number(set.bot_health))?Number(set.bot_health):100);
+ if($('mpBotHealth'))$('mpBotHealth').value=String([50,100,150,200,300,500,700,1000].includes(Number(set.bot_health))?Number(set.bot_health):100);
  if($('mpBotWeapon'))$('mpBotWeapon').value=set.bot_weapon==='random'?'random':String([0,1,2,3].includes(Number(set.bot_weapon))?Number(set.bot_weapon):'random');
  if($('mpSpecialGifts'))$('mpSpecialGifts').value=String(set.special_gifts_enabled!==false);
  mpUpdateBotModeHint();
@@ -1659,7 +1705,7 @@ function mpApplyRoomSettings(settings){
   player_health:[100,200,500,700,1000].includes(Number(incoming.player_health))?Number(incoming.player_health):100,
   respawn_seconds:[2,4,6].includes(Number(incoming.respawn_seconds))?Number(incoming.respawn_seconds):4,
   game_mode:mode,bot_count:botCount,bot_skill:botSkill,
-  bot_health:[50,100,150,200,300,500].includes(Number(incoming.bot_health))?Number(incoming.bot_health):100,
+  bot_health:[50,100,150,200,300,500,700,1000].includes(Number(incoming.bot_health))?Number(incoming.bot_health):100,
   bot_weapon:incoming.bot_weapon==='random'?'random':[0,1,2,3].includes(Number(incoming.bot_weapon))?Number(incoming.bot_weapon):'random',
   special_gifts_enabled:incoming.special_gifts_enabled!==false
  };
@@ -1710,13 +1756,13 @@ async function mpSaveRoomSettings(){
   ?settings.bot_count===0&&settings.bot_skill===0
   :settings.game_mode==='bots_players'
    ?settings.bot_count==='random'&&settings.bot_skill==='random'
-   :[1,2,3,4,5,6].includes(settings.bot_count)&&[1,2,3,4].includes(settings.bot_skill);
+   :([1,2,3,4,5,6].includes(settings.bot_count)||settings.bot_count==='random')&&( [1,2,3,4].includes(settings.bot_skill)||settings.bot_skill==='random');
  const invalidFields=[];
  if(![2,3,4].includes(settings.max_players))invalidFields.push('מספר שחקנים מרבי');
  if(![100,200,500,700,1000].includes(settings.player_health))invalidFields.push('כמות חיים');
  if(![2,4,6].includes(settings.respawn_seconds))invalidFields.push('זמן חזרה לקרב');
  if(!botSettingsValid)invalidFields.push('מצב / כמות / רמת בוטים');
- if(![50,100,150,200,300,500].includes(settings.bot_health))invalidFields.push('כמות חיים לבוטים');
+ if(![50,100,150,200,300,500,700,1000].includes(settings.bot_health))invalidFields.push('כמות חיים לבוטים');
  if(!(settings.bot_weapon==='random'||[0,1,2,3].includes(settings.bot_weapon)))invalidFields.push('בחירת רובה לבוטים');
  if(invalidFields.length){fail('ההגדרות הבאות אינן תקינות: '+invalidFields.join(', ')+'.');return;}
  const oldLabel=button?.textContent;
@@ -1775,10 +1821,10 @@ const MP_BOT_SKILLS={
   4:{name:'מומחה',detect:30,accuracy:.92,evasiveAccuracy:.78}
 };
 const MP_BOT_WEAPONS={
-  0:{name:'רובה סער M4',damage:7,fireRate:.52,range:42,accuracy:1},
-  1:{name:'תת־מקלע MP5',damage:5,fireRate:.36,range:30,accuracy:.94},
-  2:{name:'רובה צלפים SR-7',damage:25,fireRate:1.35,range:80,accuracy:1},
-  3:{name:'רובה ציד K12',damage:15,fireRate:1.05,range:18,accuracy:.82}
+  0:{name:'רובה סער M4',damage:11,fireRate:.105,range:42,accuracy:1},
+  1:{name:'תת־מקלע MP5',damage:7,fireRate:.072,range:30,accuracy:.94},
+  2:{name:'רובה צלפים SR-7',damage:68,fireRate:.85,range:80,accuracy:1},
+  3:{name:'רובה ציד K12',damage:36,fireRate:.65,range:18,accuracy:.82}
 };
 function mpUpdateBotModeHint(){
  const mode=$('mpGameMode')?.value||mp.settings?.game_mode||'bots_only';
@@ -1819,7 +1865,7 @@ function mpResolveBotSettings(){
  const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??(mode==='no_bots'?0:3));
  const count=mode==='no_bots'?0:mode==='bots_players'?1+Math.floor(Math.random()*6):Math.max(1,Math.min(6,Number(rawCount)||3));
  const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??(mode==='no_bots'?0:2));
- const botHealth=[50,100,150,200,300,500].includes(Number(mp.settings?.bot_health))?Number(mp.settings.bot_health):100;
+ const botHealth=[50,100,150,200,300,500,700,1000].includes(Number(mp.settings?.bot_health))?Number(mp.settings.bot_health):100;
  const botWeapon=mp.settings?.bot_weapon==='random'?'random':[0,1,2,3].includes(Number(mp.settings?.bot_weapon))?Number(mp.settings.bot_weapon):'random';
  return {mode,count,rawSkill,botHealth,botWeapon};
 }
@@ -1828,7 +1874,7 @@ function mpEnsureBotAuthority(){
  const mode=['bots_players','no_bots'].includes(mp.settings?.game_mode)?mp.settings.game_mode:'bots_only';
  const rawCount=mode==='bots_players'?'random':(mp.settings?.bot_count??(mode==='no_bots'?0:3));
  const rawSkill=mode==='bots_players'?'random':(mp.settings?.bot_skill??(mode==='no_bots'?0:2));
- const botHealth=[50,100,150,200,300,500].includes(Number(mp.settings?.bot_health))?Number(mp.settings.bot_health):100;
+ const botHealth=[50,100,150,200,300,500,700,1000].includes(Number(mp.settings?.bot_health))?Number(mp.settings.bot_health):100;
  const botWeapon=mp.settings?.bot_weapon==='random'?'random':[0,1,2,3].includes(Number(mp.settings?.bot_weapon))?Number(mp.settings.bot_weapon):'random';
  const signature=[mode,rawCount,rawSkill,botHealth,botWeapon].join('|');
  // Mixed-mode randomness is resolved once per configuration; no-bots is a stable empty roster.
@@ -1893,7 +1939,7 @@ function mpUpdateBots(dt){
  }
  const targets=mpGetBotTargets();
  for(const bot of mp.bots.values()){
-  if(!bot.alive){if(now>=bot.respawnAt){const p=mpBotRandomSpawn();bot.x=p.x;bot.z=p.z;bot.hp=bot.maxHp;bot.alive=true;bot.goal=null;bot.alertUntil=0;bot.targetId=null;bot.fireCooldown=1;bot.avatar.root.rotation.z=0;bot.avatar.root.visible=true;}
+  if(!bot.alive){if(now>=bot.respawnAt){const p=mpBotRandomSpawn();bot.x=p.x;bot.z=p.z;bot.hp=bot.maxHp;bot.alive=true;bot.goal=null;bot.alertUntil=0;bot.targetId=null;bot.fireCooldown=1;bot.avatar.root.rotation.z=0;bot.avatar.root.rotation.y=bot.yaw;bot.avatar.root.visible=true;}
    else {mpBotSetAvatar(bot);continue;}}
   let target=null;
   // A bot keeps pursuing a player outside its automatic detection radius only after that player has hit it.
@@ -1906,12 +1952,12 @@ function mpUpdateBots(dt){
   if(target){
    const dx=target.x-bot.x,dz=target.z-bot.z,dist=Math.hypot(dx,dz);
    // Update body heading every frame, including the exact direction of each shot.
-   bot.yaw=Math.atan2(dx,dz);
+   bot.yaw=Math.atan2(dx,dz)+Math.PI;
    const skill=MP_BOT_SKILLS[bot.skill],gun=MP_BOT_WEAPONS[bot.weaponIndex]||MP_BOT_WEAPONS[0];
    if(dist>7.5)bot.moving=mpBotMove(bot,target.x,target.z,dt,1.65);
    else if(dist<4.2)bot.moving=mpBotMove(bot,bot.x-dx,bot.z-dz,dt,1.28);
    // Reassert target-facing after movement steering so the weapon and avatar face the player, not the travel vector.
-   bot.yaw=Math.atan2(target.x-bot.x,target.z-bot.z);
+   bot.yaw=Math.atan2(target.x-bot.x,target.z-bot.z)+Math.PI;
    const visible=dist<gun.range&&mpBotLineOfSight(bot,target);
    bot.fireCooldown-=dt;
    if(visible&&bot.fireCooldown<=0){
@@ -1942,7 +1988,7 @@ function mpApplyBotPlayerHitLocal(payload){
  if(perk.guard){perk.guard=false;toast('ההגנה חסמה את פגיעת הבוט!');return;}
  mpSetCombatHealth(mpCombatHealth-Math.max(1,Math.min(50,Number(payload.damage)||1)));
  $('hud')?.classList.add('damage');setTimeout(()=>$('hud')?.classList.remove('damage'),180);
- feed('בוט פגע בך: -'+Math.round(payload.damage));if(mpCombatHealth<=0)toast('נפסלת בקרב — חזרה לאחר '+mp.settings.respawn_seconds+' שניות');
+ feed('בוט פגע בך: -'+Math.round(payload.damage));if(mpCombatHealth<=0){mpReportLocalDeath(String(payload.bot_id||''));toast('נפסלת בקרב — חזרה לאחר '+mp.settings.respawn_seconds+' שניות');}
 }
 function mpHandleBotPlayerHit(payload){mpApplyBotPlayerHitLocal(payload);}
 function mpShowBotShotVisual(payload){
@@ -1983,7 +2029,7 @@ function mpApplyBotSnapshot(payload){
   mpUpdateAvatarLabel(avatar);mp.players.set(bot.id,{user_id:bot.id,player_name:bot.name,is_bot:true,skill:bot.skill});
  }
  for(const id of Array.from(mp.bots.keys()))if(!incoming.has(id)){mpRemoveAvatar(id);mp.bots.delete(id);mp.players.delete(id);}
- mpRenderPlayerList();
+ mpRenderPlayerList();mpRenderTopScoreboard();
 }
 function mpHandleBotHitRequest(payload){
  if(!payload||!mp.user||mp.room?.host_id!==mp.user.id||!mpIsBotId(payload.bot_id))return;
@@ -1992,7 +2038,7 @@ function mpHandleBotHitRequest(payload){
  const damage=Math.max(1,Math.min(120,Math.round(Number(payload.damage)||1)));
  bot.hp=Math.max(0,bot.hp-damage);bot.alertTargetId=attacker;bot.targetId=attacker;bot.alertUntil=performance.now()+600000;bot.aiming=true;
  bot.avatar.hp=bot.hp;mpUpdateAvatarLabel(bot.avatar);
- if(bot.hp<=0){bot.alive=false;bot.respawnAt=performance.now()+3500;bot.avatar.alive=false;bot.avatar.deathAt=performance.now();bot.avatar.target.set(bot.x,0,bot.z);feed('הבסת בוט: '+bot.name);}
+ if(bot.hp<=0){bot.alive=false;bot.respawnAt=performance.now()+3500;bot.avatar.alive=false;bot.avatar.deathAt=performance.now();bot.avatar.target.set(bot.x,0,bot.z);mpEmitScoreEvent(attacker,bot.id);feed('הבסת בוט: '+bot.name);}
  mpBroadcastBotSnapshot(true);
 }
 function mpTryHitRemoteBots(origin,direction,damage){
